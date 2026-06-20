@@ -1,0 +1,11 @@
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.AssemblyInfoInputs.cache
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.AssemblyInfo.cs
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.csproj.CoreCompileInputs.cache
+/home/shivank15012001/gail/src/GailAMS.Domain/bin/Release/net8.0/GailAMS.Domain.deps.json
+/home/shivank15012001/gail/src/GailAMS.Domain/bin/Release/net8.0/GailAMS.Domain.dll
+/home/shivank15012001/gail/src/GailAMS.Domain/bin/Release/net8.0/GailAMS.Domain.pdb
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.dll
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/refint/GailAMS.Domain.dll
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/GailAMS.Domain.pdb
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Release/net8.0/ref/GailAMS.Domain.dll

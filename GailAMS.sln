@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D0C6374F-004C-47FA-BDDC-5C38D3B248AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GailAMS.Domain", "src\GailAMS.Domain\GailAMS.Domain.csproj", "{3ECC259F-8A97-4E47-8790-7307647E36EE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GailAMS.Application", "src\GailAMS.Application\GailAMS.Application.csproj", "{DF798E56-115F-499F-81BB-B9EFE64CAADD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GailAMS.Infrastructure", "src\GailAMS.Infrastructure\GailAMS.Infrastructure.csproj", "{B819AF1F-CBA7-4E01-A543-EA9699FAA670}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GailAMS.API", "src\GailAMS.API\GailAMS.API.csproj", "{E99F7BA5-D1EE-4DFD-99A3-83A883491B47}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GailAMS.Web", "src\GailAMS.Web\GailAMS.Web.csproj", "{A2DC6823-0F11-427D-870D-9DEAE0B68BD6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3ECC259F-8A97-4E47-8790-7307647E36EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3ECC259F-8A97-4E47-8790-7307647E36EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3ECC259F-8A97-4E47-8790-7307647E36EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3ECC259F-8A97-4E47-8790-7307647E36EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DF798E56-115F-499F-81BB-B9EFE64CAADD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF798E56-115F-499F-81BB-B9EFE64CAADD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF798E56-115F-499F-81BB-B9EFE64CAADD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF798E56-115F-499F-81BB-B9EFE64CAADD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B819AF1F-CBA7-4E01-A543-EA9699FAA670}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B819AF1F-CBA7-4E01-A543-EA9699FAA670}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B819AF1F-CBA7-4E01-A543-EA9699FAA670}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B819AF1F-CBA7-4E01-A543-EA9699FAA670}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E99F7BA5-D1EE-4DFD-99A3-83A883491B47}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E99F7BA5-D1EE-4DFD-99A3-83A883491B47}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E99F7BA5-D1EE-4DFD-99A3-83A883491B47}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E99F7BA5-D1EE-4DFD-99A3-83A883491B47}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2DC6823-0F11-427D-870D-9DEAE0B68BD6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2DC6823-0F11-427D-870D-9DEAE0B68BD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2DC6823-0F11-427D-870D-9DEAE0B68BD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2DC6823-0F11-427D-870D-9DEAE0B68BD6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3ECC259F-8A97-4E47-8790-7307647E36EE} = {D0C6374F-004C-47FA-BDDC-5C38D3B248AA}
+		{DF798E56-115F-499F-81BB-B9EFE64CAADD} = {D0C6374F-004C-47FA-BDDC-5C38D3B248AA}
+		{B819AF1F-CBA7-4E01-A543-EA9699FAA670} = {D0C6374F-004C-47FA-BDDC-5C38D3B248AA}
+		{E99F7BA5-D1EE-4DFD-99A3-83A883491B47} = {D0C6374F-004C-47FA-BDDC-5C38D3B248AA}
+		{A2DC6823-0F11-427D-870D-9DEAE0B68BD6} = {D0C6374F-004C-47FA-BDDC-5C38D3B248AA}
+	EndGlobalSection
+EndGlobal

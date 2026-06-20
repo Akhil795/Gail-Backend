@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "dgSpecHash": "ykcBoDb+hXA=",
+  "success": true,
+  "projectFilePath": "/home/shivank15012001/gail/src/GailAMS.Application/GailAMS.Application.csproj",
+  "expectedPackageFiles": [
+    "/home/shivank15012001/.nuget/packages/automapper/12.0.1/automapper.12.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.aspnetcore.http.abstractions/2.2.0/microsoft.aspnetcore.http.abstractions.2.2.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.aspnetcore.http.features/2.2.0/microsoft.aspnetcore.http.features.2.2.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.extensions.primitives/2.2.0/microsoft.extensions.primitives.2.2.0.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'AutoMapper' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Application/GailAMS.Application.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Application/GailAMS.Application.csproj",
+      "libraryId": "AutoMapper",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}

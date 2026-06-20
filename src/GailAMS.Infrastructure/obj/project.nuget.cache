@@ -1,0 +1,101 @@
+{
+  "version": 2,
+  "dgSpecHash": "XnnIRw4F1gI=",
+  "success": true,
+  "projectFilePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+  "expectedPackageFiles": [
+    "/home/shivank15012001/.nuget/packages/automapper/12.0.1/automapper.12.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/awssdk.core/3.7.100.14/awssdk.core.3.7.100.14.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/awssdk.securitytoken/3.7.100.14/awssdk.securitytoken.3.7.100.14.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/bcrypt.net-next/4.0.3/bcrypt.net-next.4.0.3.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/closedxml/0.102.3/closedxml.0.102.3.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/dnsclient/1.6.1/dnsclient.1.6.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/documentformat.openxml/2.16.0/documentformat.openxml.2.16.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/excelnumberformat/1.1.0/excelnumberformat.1.1.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/irony.netcore/1.0.11/irony.netcore.1.0.11.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.aspnetcore.http.abstractions/2.2.0/microsoft.aspnetcore.http.abstractions.2.2.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.aspnetcore.http.features/2.2.0/microsoft.aspnetcore.http.features.2.2.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.extensions.configuration.abstractions/8.0.0/microsoft.extensions.configuration.abstractions.8.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.extensions.logging.abstractions/2.0.0/microsoft.extensions.logging.abstractions.2.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.extensions.primitives/8.0.0/microsoft.extensions.primitives.8.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.identitymodel.abstractions/8.0.1/microsoft.identitymodel.abstractions.8.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.identitymodel.jsonwebtokens/8.0.1/microsoft.identitymodel.jsonwebtokens.8.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.identitymodel.logging/8.0.1/microsoft.identitymodel.logging.8.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.identitymodel.tokens/8.0.1/microsoft.identitymodel.tokens.8.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/microsoft.netcore.platforms/1.1.0/microsoft.netcore.platforms.1.1.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/mongodb.bson/2.28.0/mongodb.bson.2.28.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/mongodb.driver/2.28.0/mongodb.driver.2.28.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/mongodb.driver.core/2.28.0/mongodb.driver.core.2.28.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/mongodb.libmongocrypt/1.11.0/mongodb.libmongocrypt.1.11.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/netstandard.library/1.6.1/netstandard.library.1.6.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/sharpcompress/0.30.1/sharpcompress.0.30.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/sixlabors.fonts/1.0.0/sixlabors.fonts.1.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/snappier/1.0.0/snappier.1.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/system.identitymodel.tokens.jwt/8.0.1/system.identitymodel.tokens.jwt.8.0.1.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/system.io.packaging/6.0.0/system.io.packaging.6.0.0.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/xlparser/1.5.2/xlparser.1.5.2.nupkg.sha512",
+    "/home/shivank15012001/.nuget/packages/zstdsharp.port/0.7.3/zstdsharp.port.0.7.3.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'AutoMapper' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "libraryId": "AutoMapper",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1902",
+      "level": "Warning",
+      "message": "Package 'SharpCompress' 0.30.1 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-6c8g-7p36-r338",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "libraryId": "SharpCompress",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Snappier' 1.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-pggp-6c3x-2xmx",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "libraryId": "Snappier",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'System.IO.Packaging' 6.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-f32c-w444-8ppv",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "libraryId": "System.IO.Packaging",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'System.IO.Packaging' 6.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-qj66-m88j-hmgj",
+      "projectPath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/shivank15012001/gail/src/GailAMS.Infrastructure/GailAMS.Infrastructure.csproj",
+      "libraryId": "System.IO.Packaging",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}

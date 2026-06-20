@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "2fPZVbOBMqHbkR7Kktt7i1h2tuHQpd/mv5aE5wQC1rQ=",
+  "Source": "GailAMS.API",
+  "BasePath": "_content/GailAMS.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

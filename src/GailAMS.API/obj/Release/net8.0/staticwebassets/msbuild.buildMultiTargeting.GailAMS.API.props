@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../build/GailAMS.API.props" />
+</Project>
