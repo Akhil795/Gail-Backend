@@ -1,0 +1,214 @@
+@page
+@model GailAMS.Web.Pages.PM.PreventiveMaintenanceModel
+@{
+    ViewData["Title"] = "Preventive Maintenance";
+    ViewData["Breadcrumb"] = new[] { "PM", "Preventive Maintenance Schedule" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Preventive Maintenance Schedule</h2>
+        <div class="flex gap-2">
+            <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+            <button onclick="openModal()" class="px-4 py-1.5 text-white text-sm rounded font-medium" style="background:#28a745">+ Add PM Schedule</button>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Make</th>
+                    <th class="pb-2 px-2">Model</th>
+                    <th class="pb-2 px-2">Frequency</th>
+                    <th class="pb-2 px-2">Description</th>
+                    <th class="pb-2 px-2">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="7" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(0,0,0,0.5)">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
+        <div class="flex items-center justify-between p-4 border-b">
+            <h3 class="font-semibold text-gray-800" id="modal-title">Add PM Schedule</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        </div>
+        <div class="p-4 grid grid-cols-1 gap-4">
+            <input type="hidden" id="pm-id" />
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Asset Type <span class="text-red-500">*</span></label>
+                <select id="pm-assettype" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Make</label>
+                <select id="pm-make" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" onchange="loadModels()">
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
+                <select id="pm-model" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Frequency (months) <span class="text-red-500">*</span></label>
+                <input type="number" id="pm-freq" min="1" value="1" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <input type="text" id="pm-desc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 p-4 border-t">
+            <button onclick="closeModal()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Cancel</button>
+            <button onclick="savePm()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Save</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let assetTypes = [];
+
+    async function init() {
+        try {
+            assetTypes = await apiCall('GET', '/api/asset-types');
+            const sel = document.getElementById('pm-assettype');
+            sel.innerHTML = '<option value="">-- Select --</option>' + assetTypes.map(a => `<option value="${a.id||a._id}">${a.name}</option>`).join('');
+            sel.onchange = () => loadMakes();
+        } catch(e) {}
+        loadList();
+    }
+
+    async function loadMakes() {
+        const atId = document.getElementById('pm-assettype').value;
+        document.getElementById('pm-make').innerHTML = '<option value="">-- Select --</option>';
+        document.getElementById('pm-model').innerHTML = '<option value="">-- Select --</option>';
+        if (!atId) return;
+        try {
+            const makes = await apiCall('GET', `/api/assets/distinct-makes?assetTypeId=${atId}`);
+            document.getElementById('pm-make').innerHTML = '<option value="">-- Select --</option>' + makes.map(m => `<option value="${m}">${m}</option>`).join('');
+        } catch(e) {}
+    }
+
+    async function loadModels() {
+        const make = document.getElementById('pm-make').value;
+        document.getElementById('pm-model').innerHTML = '<option value="">-- Select --</option>';
+        if (!make) return;
+        try {
+            const models = await apiCall('GET', `/api/assets/distinct-models?makeId=${encodeURIComponent(make)}`);
+            document.getElementById('pm-model').innerHTML = '<option value="">-- Select --</option>' + models.map(m => `<option value="${m}">${m}</option>`).join('');
+        } catch(e) {}
+    }
+
+    async function loadList() {
+        try {
+            const data = await apiCall('GET', '/api/preventive-maintenances');
+            const tbody = document.getElementById('tbody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">No PM schedules found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((item, i) => {
+                const id = item.id || item._id;
+                const atName = (item.assetType && item.assetType.name) || item.asset_type_name || '—';
+                const make = item.make || '—';
+                const model = item.model || '—';
+                const freq = item.frequencyMonths || item.frequency_months || '—';
+                const desc = item.description || '—';
+                const searchStr = (atName + ' ' + make + ' ' + model).toLowerCase();
+                return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchStr}">
+                    <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                    <td class="py-2.5 px-2 font-medium">${atName}</td>
+                    <td class="py-2.5 px-2">${make}</td>
+                    <td class="py-2.5 px-2">${model}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded-full text-xs font-medium">${freq} months</span></td>
+                    <td class="py-2.5 px-2 text-gray-500">${desc}</td>
+                    <td class="py-2.5 px-2 flex gap-2">
+                        <button onclick='editPm(${JSON.stringify(item).replace(/'/g,"&#39;")})' class="px-3 py-1 text-white text-xs rounded" style="background:#17a2b8">Edit</button>
+                        <button onclick="deletePm(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        } catch(e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    function openModal(title = 'Add PM Schedule') {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal').classList.replace('hidden', 'flex');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.replace('flex', 'hidden');
+        document.getElementById('pm-id').value = '';
+        document.getElementById('pm-assettype').value = '';
+        document.getElementById('pm-make').innerHTML = '<option value="">-- Select --</option>';
+        document.getElementById('pm-model').innerHTML = '<option value="">-- Select --</option>';
+        document.getElementById('pm-freq').value = 1;
+        document.getElementById('pm-desc').value = '';
+    }
+
+    async function editPm(item) {
+        document.getElementById('pm-id').value = item.id || item._id;
+        document.getElementById('pm-assettype').value = item.assetTypeId || '';
+        await loadMakes();
+        document.getElementById('pm-make').value = item.make || '';
+        await loadModels();
+        document.getElementById('pm-model').value = item.model || '';
+        document.getElementById('pm-freq').value = item.frequencyMonths || item.frequency_months || 1;
+        document.getElementById('pm-desc').value = item.description || '';
+        openModal('Edit PM Schedule');
+    }
+
+    async function savePm() {
+        const id = document.getElementById('pm-id').value;
+        const atId = document.getElementById('pm-assettype').value;
+        const freq = parseInt(document.getElementById('pm-freq').value) || 1;
+        if (!atId) { showAlert('error', 'Select asset type'); return; }
+        const payload = {
+            assetTypeId: parseInt(atId),
+            makeId: document.getElementById('pm-make').value || null,
+            modelId: document.getElementById('pm-model').value || null,
+            frequencyMonths: freq,
+            description: document.getElementById('pm-desc').value || null
+        };
+        try {
+            if (id) {
+                await apiCall('PUT', `/api/preventive-maintenances/${id}`, payload);
+            } else {
+                await apiCall('POST', '/api/preventive-maintenances', payload);
+            }
+            showAlert('success', 'Saved');
+            closeModal();
+            await loadList();
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    async function deletePm(id) {
+        if (!confirm('Delete this PM schedule?')) return;
+        try {
+            await apiCall('DELETE', `/api/preventive-maintenances/${id}`);
+            showAlert('success', 'Deleted');
+            await loadList();
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    init();
+</script>
+}

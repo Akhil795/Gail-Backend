@@ -1,0 +1,251 @@
+@page
+@model GailAMS.Web.Pages.Asset.AssetModel
+@{
+    ViewData["Title"] = "Asset";
+    ViewData["Breadcrumb"] = new[] { "Asset Management", "Asset" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Asset Management</h2>
+        <button onclick="openForm()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">+ Add Asset</button>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Asset List</h2>
+        <input type="text" id="search-input" placeholder="Search assets..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-64" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Make / Model</th>
+                    <th class="pb-2 px-2">Serial No</th>
+                    <th class="pb-2 px-2">SAP Asset ID</th>
+                    <th class="pb-2 px-2">Store</th>
+                    <th class="pb-2 px-2">Status</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="8" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="asset-modal" class="modal-overlay hidden">
+    <div class="modal-box lg">
+        <div class="modal-header">
+            <h3 class="font-semibold text-gray-800" id="modal-title">Add Asset</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="asset-form" enctype="multipart/form-data">
+                <input type="hidden" name="id" id="edit-id" />
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Asset Type <span class="text-red-500">*</span></label>
+                        <select name="assetTypeId" id="a-type" onchange="onAssetTypeChange()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Store <span class="text-red-500">*</span></label>
+                        <select name="storeId" id="a-store" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Serial No <span class="text-red-500">*</span></label>
+                        <input type="text" name="serialNo" id="a-serial" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Company Code</label>
+                        <input type="text" name="companyCode" id="a-cc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Capitalized Plant Code</label>
+                        <input type="text" name="capitalizedPlantCode" id="a-cpc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">SAP Asset ID</label>
+                        <input type="text" name="sapAssetId" id="a-sap" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Acquisition</label>
+                        <input type="text" name="acquisition" id="a-acq" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+                        <input type="text" name="remarks" id="a-rem" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Asset Image</label>
+                        <input type="file" name="assetImage" accept="image/*" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Serial No Image</label>
+                        <input type="file" name="serialNoImage" accept="image/*" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Cancel</button>
+                    <button type="button" onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let allAssets = [];
+
+    function populateSelect(id, items, valueFn, labelFn) {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">-- Select --</option>';
+        items.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = valueFn(item);
+            opt.textContent = labelFn(item);
+            sel.appendChild(opt);
+        });
+        if (current) sel.value = current;
+    }
+
+    async function loadDropdowns() {
+        const [types, stores] = await Promise.all([
+            apiCall('GET', '/api/asset-types').catch(() => []),
+            apiCall('GET', '/api/stores').catch(() => []),
+        ]);
+        const toArr = d => Array.isArray(d) ? d : (d.data || d.items || []);
+        populateSelect('a-type', toArr(types), i => i.id || i._id, i => {
+            const name = i.asset_type_name || i.assetTypeName || i.name || '';
+            return `${name} - ${i.make || ''}/${i.model || ''}`;
+        });
+        populateSelect('a-store', toArr(stores), i => i.id || i._id, i => i.name || '');
+    }
+
+    async function onAssetTypeChange() {
+        // If needed for dependent dropdowns
+    }
+
+    async function loadData() {
+        try {
+            const data = await apiCall('GET', '/api/assets');
+            allAssets = Array.isArray(data) ? data : (data.data || data.items || []);
+            renderTable();
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="8" class="py-8 text-center text-red-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function renderTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allAssets.filter(item => {
+            const typeName = (item.assetType?.name || item.asset_type_name || '').toLowerCase();
+            const serial = (item.serialNo || item.serial_no || '').toLowerCase();
+            const make = (item.make || '').toLowerCase();
+            return typeName.includes(q) || serial.includes(q) || make.includes(q);
+        });
+        const tbody = document.getElementById('tbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">No assets found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map((item, i) => {
+            const id = item.id || item._id;
+            const typeName = item.assetType?.name || item.asset_type_name || '';
+            const serial = item.serialNo || item.serial_no || '';
+            const make = item.make || '';
+            const model = item.model || '';
+            const sapId = item.sapAssetId || item.asset_tag || item.assetTag || '';
+            const storeName = item.store?.name || item.store_name || '';
+            const status = item.status || '';
+            const statusClass = status === 'Available' ? 'bg-green-100 text-green-800' : status === 'Issued' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600';
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${typeName.toLowerCase()} ${serial.toLowerCase()} ${make.toLowerCase()}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${typeName}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${make} / ${model}</td>
+                <td class="py-2.5 px-2">${serial}</td>
+                <td class="py-2.5 px-2 text-gray-500">${sapId}</td>
+                <td class="py-2.5 px-2 text-gray-500">${storeName}</td>
+                <td class="py-2.5 px-2">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium ${statusClass}">${status}</span>
+                </td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick='editItem(${JSON.stringify(item)})' class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        renderTable();
+    }
+
+    function openForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('modal-title').textContent = 'Add Asset';
+        document.getElementById('asset-form').reset();
+        document.getElementById('asset-modal').classList.remove('hidden');
+    }
+
+    function editItem(item) {
+        document.getElementById('edit-id').value = item.id || item._id;
+        document.getElementById('modal-title').textContent = 'Edit Asset';
+        document.getElementById('a-type').value = item.assetTypeId || item.asset_type_id || '';
+        document.getElementById('a-store').value = item.storeId || item.store_id || '';
+        document.getElementById('a-serial').value = item.serialNo || item.serial_no || '';
+        document.getElementById('a-cc').value = item.companyCode || item.company_code || '';
+        document.getElementById('a-cpc').value = item.capitalizedPlantCode || item.capitalized_plant_code || '';
+        document.getElementById('a-sap').value = item.sapAssetId || item.sap_asset_id || '';
+        document.getElementById('a-acq').value = item.acquisition || '';
+        document.getElementById('a-rem').value = item.remarks || '';
+        document.getElementById('asset-modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('asset-modal').classList.add('hidden'); }
+
+    async function saveItem() {
+        const type = document.getElementById('a-type').value;
+        const store = document.getElementById('a-store').value;
+        const serial = document.getElementById('a-serial').value.trim();
+        if (!type || !store || !serial) { showAlert('error', 'Asset type, store and serial no are required'); return; }
+        const id = document.getElementById('edit-id').value;
+        const fd = new FormData(document.getElementById('asset-form'));
+        try {
+            if (id) {
+                await apiForm(`/api/assets/${id}`, fd, 'PUT');
+            } else {
+                await apiForm('/api/assets', fd, 'POST');
+            }
+            showAlert('success', 'Asset saved');
+            closeModal();
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this asset?')) return;
+        try {
+            await apiCall('DELETE', `/api/assets/${id}`);
+            showAlert('success', 'Deleted');
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadDropdowns();
+    loadData();
+</script>
+}

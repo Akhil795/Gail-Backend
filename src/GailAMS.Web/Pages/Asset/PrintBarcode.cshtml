@@ -1,0 +1,133 @@
+@page
+@model GailAMS.Web.Pages.Asset.PrintBarcodeModel
+@{
+    ViewData["Title"] = "Print QR / Barcode";
+    ViewData["Breadcrumb"] = new[] { "Asset Management", "Print QR / Barcode" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Print QR / Barcode Labels</h2>
+        <div class="flex gap-2 items-center">
+            <select id="print-type" class="border border-gray-300 rounded px-3 py-1.5 text-sm">
+                <option value="barcode">Barcode</option>
+                <option value="qrcode">QR Code</option>
+            </select>
+            <input type="text" id="search-input" placeholder="Search assets..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+            <button onclick="printSelected()" class="px-4 py-1.5 text-white text-sm rounded font-medium" style="background:#17a2b8">Print Selected</button>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10"><input type="checkbox" id="select-all" onchange="toggleAll(this)" /></th>
+                    <th class="pb-2 px-2">#</th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Serial No</th>
+                    <th class="pb-2 px-2">SAP Asset ID</th>
+                    <th class="pb-2 px-2">Asset Tag</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="7" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+<script>
+    let allAssets = [];
+
+    async function loadData() {
+        try {
+            const data = await apiCall('GET', '/api/assets');
+            allAssets = Array.isArray(data) ? data : (data.data || data.items || []);
+            renderTable();
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function renderTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allAssets.filter(item => {
+            const typeName = (item.assetType?.name || item.asset_type_name || '').toLowerCase();
+            const serial = (item.serialNo || item.serial_no || '').toLowerCase();
+            return typeName.includes(q) || serial.includes(q);
+        });
+        const tbody = document.getElementById('tbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">No assets found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map((item, i) => {
+            const id = item.id || item._id;
+            const typeName = item.assetType?.name || item.asset_type_name || '';
+            const serial = item.serialNo || item.serial_no || '';
+            const sapId = item.sapAssetId || item.sap_asset_id || '';
+            const assetTag = item.assetTag || item.asset_tag || item.barcodeId || item.barcode_id || '—';
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${typeName.toLowerCase()} ${serial.toLowerCase()}">
+                <td class="py-2.5 px-2"><input type="checkbox" class="print-cb" value="${id}" /></td>
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${typeName}</td>
+                <td class="py-2.5 px-2">${serial}</td>
+                <td class="py-2.5 px-2 text-gray-500">${sapId}</td>
+                <td class="py-2.5 px-2" id="bc-${id}">${assetTag}</td>
+                <td class="py-2.5 px-2">
+                    <button onclick="generateBarcode(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#17a2b8">Generate</button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        renderTable();
+    }
+
+    function toggleAll(cb) { document.querySelectorAll('.print-cb').forEach(c => c.checked = cb.checked); }
+
+    async function generateBarcode(id) {
+        try {
+            const type = document.getElementById('print-type').value;
+            const res = await apiCall('POST', '/api/assets/print-barcode', { assetIds: [id], type });
+            // If PDF blob is returned, open it; otherwise show the barcode ID
+            if (res instanceof Blob) {
+                const url = URL.createObjectURL(res);
+                window.open(url, '_blank');
+            } else {
+                const tag = res.barcodeId || res.barcode_id || res.assetTag || res.asset_tag || '';
+                if (tag) {
+                    document.getElementById('bc-' + id).textContent = tag;
+                    showAlert('success', 'Barcode generated: ' + tag);
+                } else {
+                    showAlert('success', 'Barcode generated');
+                }
+            }
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    async function printSelected() {
+        const ids = Array.from(document.querySelectorAll('.print-cb:checked')).map(c => c.value);
+        if (ids.length === 0) { showAlert('error', 'Select at least one asset'); return; }
+        const type = document.getElementById('print-type').value;
+        try {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+            const resp = await fetch(`${API_BASE}/api/assets/print-barcode`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ assetIds: ids, type })
+            });
+            if (!resp.ok) throw new Error('Failed to generate barcode PDF');
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadData();
+</script>
+}

@@ -1,0 +1,100 @@
+@page
+@model GailAMS.Web.Pages.Reports.AMCWarrantyReportModel
+@{
+    ViewData["Title"] = "AMC / Warranty Report";
+    ViewData["Breadcrumb"] = new[] { "Reports", "AMC / Warranty Report" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">AMC / Warranty Due Report</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">AMC Vendor</label>
+            <input type="text" id="f-vendor" placeholder="Vendor name..." class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Due in Days</label>
+            <input type="number" id="f-duedays" placeholder="e.g. 30" min="1" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+            <input type="date" id="f-from" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+            <input type="date" id="f-to" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+        </div>
+        <div class="flex items-end gap-2">
+            <button onclick="runReport()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#007bff">Search</button>
+            <button onclick="resetFilters()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Reset</button>
+            <button onclick="exportReport()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#6c757d">Export</button>
+        </div>
+    </div>
+    <div id="result-section" class="hidden">
+        <p id="record-count" class="text-sm text-gray-500 mb-3"></p>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead><tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Make</th>
+                    <th class="pb-2 px-2">Model</th>
+                    <th class="pb-2 px-2">Serial No</th>
+                    <th class="pb-2 px-2">AMC Vendor</th>
+                    <th class="pb-2 px-2">AMC Start</th>
+                    <th class="pb-2 px-2">AMC End</th>
+                    <th class="pb-2 px-2">Warranty End</th>
+                </tr></thead>
+                <tbody id="report-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    function getParams() {
+        const p = new URLSearchParams();
+        const v = document.getElementById('f-vendor').value; if (v) p.append('amcVendor', v);
+        const dd = document.getElementById('f-duedays').value; if (dd) p.append('dueDays', dd);
+        const fd = document.getElementById('f-from').value; if (fd) p.append('fromDate', fd);
+        const td = document.getElementById('f-to').value; if (td) p.append('toDate', td);
+        return p;
+    }
+    async function runReport() {
+        try {
+            const data = await apiCall('GET', `/api/reports/amc-warranty-due?${getParams()}`);
+            document.getElementById('record-count').textContent = `${data.length} record(s) found`;
+            const tbody = document.getElementById('report-tbody');
+            tbody.innerHTML = data.map((r, i) => {
+                const atName = (r.assetType && r.assetType.name) || r.asset_type_name || r.assetTypeName || '—';
+                return `<tr class="border-b border-gray-50 hover:bg-gray-50">
+                    <td class="py-2 px-2 text-gray-500">${i + 1}</td>
+                    <td class="py-2 px-2 font-medium">${atName}</td>
+                    <td class="py-2 px-2">${r.make || '—'}</td>
+                    <td class="py-2 px-2">${r.model || '—'}</td>
+                    <td class="py-2 px-2 text-gray-500">${r.serialNo || r.serial_no || '—'}</td>
+                    <td class="py-2 px-2 text-gray-500">${r.amcVendor || r.amc_vendor || r.vendorName || r.vendor_name || '—'}</td>
+                    <td class="py-2 px-2 text-gray-500">${r.amcStart || r.amc_start ? fmtDate(r.amcStart || r.amc_start) : '—'}</td>
+                    <td class="py-2 px-2 text-gray-500">${r.amcEnd || r.amc_end ? fmtDate(r.amcEnd || r.amc_end) : '—'}</td>
+                    <td class="py-2 px-2 text-gray-500">${r.warrantyEnd || r.warranty_end ? fmtDate(r.warrantyEnd || r.warranty_end) : '—'}</td>
+                </tr>`;
+            }).join('');
+            if (!data.length) tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-gray-400">No records found.</td></tr>';
+            document.getElementById('result-section').classList.remove('hidden');
+        } catch(e) { showAlert('error', e.message); }
+    }
+    async function exportReport() {
+        try {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+            const resp = await fetch(API_BASE + `/api/reports/amc-warranty-due/export?${getParams()}`, { headers: { Authorization: 'Bearer ' + token } });
+            if (!resp.ok) throw new Error('Export failed');
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'amc-warranty-report.xlsx'; a.click();
+        } catch(e) { showAlert('error', e.message); }
+    }
+    function resetFilters() {
+        ['f-vendor','f-duedays','f-from','f-to'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('result-section').classList.add('hidden');
+    }
+</script>
+}

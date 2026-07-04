@@ -1,0 +1,174 @@
+@page
+@model GailAMS.Web.Pages.Location.SubLocationModel
+@{
+    ViewData["Title"] = "Sub Location";
+    ViewData["Breadcrumb"] = new[] { "Location Management", "Sub Location" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Sub Location</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Location <span class="text-red-500">*</span></label>
+            <select id="sl-loc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select Location --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Sub Location Name <span class="text-red-500">*</span></label>
+            <input type="text" id="sl-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter name" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+            <input type="text" id="sl-remarks" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add</button>
+        <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Sub Location List</h2>
+        <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Location</th>
+                    <th class="pb-2 px-2">Sub Location Name</th>
+                    <th class="pb-2 px-2">Remarks</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="5" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function init() {
+        try {
+            const [subLocsData, locsData] = await Promise.all([
+                apiCall('GET', '/api/sub-locations'),
+                apiCall('GET', '/api/locations')
+            ]);
+            const locs = Array.isArray(locsData) ? locsData : (locsData.items || locsData.data || []);
+            const locSel = document.getElementById('sl-loc');
+            locs.forEach(l => {
+                const id = l.id || l._id;
+                const name = l.name || l.locationName || '';
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = name;
+                locSel.appendChild(opt);
+            });
+            const items = Array.isArray(subLocsData) ? subLocsData : (subLocsData.items || subLocsData.data || []);
+            renderTable(items);
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Failed to load sub locations.</td></tr>';
+        }
+    }
+
+    async function loadSubLocations() {
+        try {
+            const data = await apiCall('GET', '/api/sub-locations');
+            const items = Array.isArray(data) ? data : (data.items || data.data || []);
+            renderTable(items);
+        } catch (e) { showAlert('error', 'Failed to load sub locations'); }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">No sub locations found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const locId = item.locationId || item.location_id || '';
+            const locName = item.locationName || item.location_name || '—';
+            const name = item.name || item.subLocationName || '';
+            const remarks = item.remarks || '';
+            const searchVal = (name + ' ' + locName).toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchVal}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 text-gray-600">${locName}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${remarks || '—'}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick="editItem(${id}, ${locId || 'null'}, ${JSON.stringify(name)}, ${JSON.stringify(remarks)})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${id})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    async function saveItem() {
+        const id = document.getElementById('edit-id').value;
+        const locId = document.getElementById('sl-loc').value;
+        const name = document.getElementById('sl-name').value.trim();
+        if (!locId || !name) { showAlert('error', 'Location and name are required'); return; }
+        const body = { locationId: parseInt(locId), name, remarks: document.getElementById('sl-remarks').value || null };
+        try {
+            if (id) {
+                await apiCall('PUT', '/api/sub-locations/' + id, body);
+                showAlert('success', 'Sub location updated');
+            } else {
+                await apiCall('POST', '/api/sub-locations', body);
+                showAlert('success', 'Sub location added');
+            }
+            cancelEdit();
+            await loadSubLocations();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editItem(id, locId, name, remarks) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('sl-loc').value = locId || '';
+        document.getElementById('sl-name').value = name;
+        document.getElementById('sl-remarks').value = remarks;
+        document.getElementById('form-title').textContent = 'Edit Sub Location';
+        document.getElementById('save-btn').textContent = 'Update';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('sl-loc').value = '';
+        document.getElementById('sl-name').value = '';
+        document.getElementById('sl-remarks').value = '';
+        document.getElementById('form-title').textContent = 'Add Sub Location';
+        document.getElementById('save-btn').textContent = 'Add';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this sub location?')) return;
+        try {
+            await apiCall('DELETE', '/api/sub-locations/' + id);
+            showAlert('success', 'Deleted');
+            await loadSubLocations();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    init();
+</script>
+}

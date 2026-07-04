@@ -1,0 +1,144 @@
+@page
+@model GailAMS.Web.Pages.Admin.DepartmentModel
+@{
+    ViewData["Title"] = "Department";
+    ViewData["Breadcrumb"] = new[] { "Admin Management", "Department" };
+}
+
+<!-- Add/Edit Form -->
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Department</h2>
+    <div class="flex flex-wrap gap-3 items-end">
+        <input type="hidden" id="edit-id" value="">
+        <div class="flex-1" style="min-width:200px">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Department Name <span class="text-red-500">*</span></label>
+            <input type="text" id="dept-name" placeholder="Enter department name"
+                   class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div class="flex gap-2">
+            <button onclick="saveDept()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add</button>
+            <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- List -->
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Department List</h2>
+        <input type="text" id="search-input" placeholder="Search departments..." oninput="filterTable()"
+               class="border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400 w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="dept-table">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-12">#</th>
+                    <th class="pb-2 px-2">Department Name</th>
+                    <th class="pb-2 px-2">Created At</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="dept-tbody">
+                <tr id="loading-row"><td colspan="4" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="text-xs text-gray-500 mt-3" id="total-count">Total: 0 records</div>
+</div>
+
+@section Scripts {
+<script>
+    let allDepts = [];
+
+    async function loadDepts() {
+        try {
+            const data = await apiCall('GET', '/api/departments');
+            allDepts = Array.isArray(data) ? data : (data.items || data.data || []);
+            renderTable(allDepts);
+            document.getElementById('total-count').textContent = 'Total: ' + allDepts.length + ' records';
+        } catch (e) {
+            document.getElementById('dept-tbody').innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-400">Failed to load departments.</td></tr>';
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('dept-tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-400">No departments found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const name = item.name || item.department_name || '';
+            const createdAt = item.createdAt || item.created_at || item.CreatedAt || '';
+            const searchVal = name.toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchVal}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500">${fmtDate(createdAt)}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick="editDept(${id}, ${JSON.stringify(name)})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteDept(${id}, ${JSON.stringify(name)})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    async function saveDept() {
+        const id = document.getElementById('edit-id').value;
+        const name = document.getElementById('dept-name').value.trim();
+        if (!name) { showAlert('error', 'Department name is required'); return; }
+        try {
+            if (id) {
+                await apiCall('PUT', '/api/departments/' + id, { name });
+                showAlert('success', 'Department updated');
+            } else {
+                await apiCall('POST', '/api/departments', { name });
+                showAlert('success', 'Department added');
+            }
+            cancelEdit();
+            await loadDepts();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editDept(id, name) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('dept-name').value = name;
+        document.getElementById('form-title').textContent = 'Edit Department';
+        document.getElementById('save-btn').textContent = 'Update';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('dept-name').value = '';
+        document.getElementById('form-title').textContent = 'Add Department';
+        document.getElementById('save-btn').textContent = 'Add';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteDept(id, name) {
+        if (!confirm(`Delete department "${name}"?`)) return;
+        try {
+            await apiCall('DELETE', '/api/departments/' + id);
+            showAlert('success', 'Department deleted');
+            await loadDepts();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#dept-tbody tr[data-search]').forEach(row => {
+            row.style.display = row.dataset.search.includes(q) ? '' : 'none';
+        });
+    }
+
+    loadDepts();
+</script>
+}

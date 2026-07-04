@@ -1,0 +1,139 @@
+@page
+@model GailAMS.Web.Pages.Employee.EmploymentTypeModel
+@{
+    ViewData["Title"] = "Employment Type";
+    ViewData["Breadcrumb"] = new[] { "Employee Management", "Employment Type" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Employment Type</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex-1" style="min-width:200px">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Type Name <span class="text-red-500">*</span></label>
+            <input type="text" id="et-name" placeholder="e.g. Full Time, Contract..."
+                   class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div class="flex gap-2">
+            <button onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add</button>
+            <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Employment Type List</h2>
+        <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Name</th>
+                    <th class="pb-2 px-2">Created At</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="4" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let allItems = [];
+
+    async function loadData() {
+        try {
+            const data = await apiCall('GET', '/api/employment-types');
+            allItems = Array.isArray(data) ? data : (data.data || data.items || []);
+            renderTable();
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="4" class="py-8 text-center text-red-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function renderTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allItems.filter(item => {
+            const name = (item.name || item.employment_type || '').toLowerCase();
+            return name.includes(q);
+        });
+        const tbody = document.getElementById('tbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-400">No employment types found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map((item, i) => {
+            const id = item.id || item._id;
+            const name = item.name || item.employment_type || '';
+            const createdAt = item.createdAt || item.created_at || '';
+            const safeName = name.replace(/'/g, "\\'");
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${name.toLowerCase()}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500">${fmtDate(createdAt)}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick="editItem(${JSON.stringify(id)}, '${safeName}')" class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        renderTable();
+    }
+
+    async function saveItem() {
+        const id = document.getElementById('edit-id').value;
+        const name = document.getElementById('et-name').value.trim();
+        if (!name) { showAlert('error', 'Name is required'); return; }
+        try {
+            if (id) {
+                await apiCall('PUT', `/api/employment-types/${id}`, { name });
+                showAlert('success', 'Updated');
+            } else {
+                await apiCall('POST', '/api/employment-types', { name });
+                showAlert('success', 'Added');
+            }
+            cancelEdit();
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editItem(id, name) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('et-name').value = name;
+        document.getElementById('form-title').textContent = 'Edit Employment Type';
+        document.getElementById('save-btn').textContent = 'Update';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('et-name').value = '';
+        document.getElementById('form-title').textContent = 'Add Employment Type';
+        document.getElementById('save-btn').textContent = 'Add';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this employment type?')) return;
+        try {
+            await apiCall('DELETE', `/api/employment-types/${id}`);
+            showAlert('success', 'Deleted');
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadData();
+</script>
+}

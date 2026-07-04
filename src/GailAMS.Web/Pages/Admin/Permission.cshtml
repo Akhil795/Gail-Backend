@@ -1,0 +1,91 @@
+@page
+@model GailAMS.Web.Pages.Admin.PermissionModel
+@{
+    ViewData["Title"] = "Permission";
+    ViewData["Breadcrumb"] = new[] { "Admin Management", "Permission" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Permission List</h2>
+        <input type="text" id="search-input" placeholder="Search permissions..." oninput="filterTable()"
+               class="border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400 w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-12">#</th>
+                    <th class="pb-2 px-2">Permission Name</th>
+                    <th class="pb-2 px-2">Module</th>
+                </tr>
+            </thead>
+            <tbody id="perm-tbody">
+                <tr><td colspan="3" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="text-xs text-gray-500 mt-3" id="total-count">Total: 0 records</div>
+</div>
+
+@section Scripts {
+<script>
+    let allPerms = [];
+
+    async function loadPermissions() {
+        try {
+            // Aggregate permissions from all roles
+            const rolesData = await apiCall('GET', '/api/roles');
+            const roles = Array.isArray(rolesData) ? rolesData : (rolesData.items || rolesData.data || []);
+
+            const permMap = {};
+            for (const role of roles) {
+                const rid = role.id || role._id;
+                try {
+                    const rp = await apiCall('GET', '/api/roles/' + rid + '/permissions');
+                    const perms = Array.isArray(rp) ? rp : (rp.permissions || rp.data || []);
+                    perms.forEach(p => {
+                        const pid = p.id || p._id;
+                        if (pid && !permMap[pid]) permMap[pid] = p;
+                    });
+                } catch (_) {}
+            }
+
+            allPerms = Object.values(permMap);
+            renderTable(allPerms);
+            document.getElementById('total-count').textContent = 'Total: ' + allPerms.length + ' records';
+        } catch (e) {
+            document.getElementById('perm-tbody').innerHTML = '<tr><td colspan="3" class="py-8 text-center text-gray-400">Failed to load permissions.</td></tr>';
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('perm-tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-gray-400">No permissions found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const name = item.name || item.permissionName || '';
+            const mod = item.module || item.moduleName || '—';
+            const searchVal = (name + ' ' + mod).toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchVal}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2">${name}</td>
+                <td class="py-2.5 px-2">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">${mod}</span>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#perm-tbody tr[data-search]').forEach(row => {
+            row.style.display = row.dataset.search.includes(q) ? '' : 'none';
+        });
+    }
+
+    loadPermissions();
+</script>
+}

@@ -1,0 +1,84 @@
+@page
+@model GailAMS.Web.Pages.Admin.CreateUserModel
+@{
+    ViewData["Title"] = "Create User";
+    ViewData["Breadcrumb"] = new[] { "Admin Management", "Create Users" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Create New User</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+            <input type="text" id="u-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter full name" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Username <span class="text-red-500">*</span></label>
+            <input type="text" id="u-username" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter username" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input type="email" id="u-email" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter email" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mobile</label>
+            <input type="text" id="u-mobile" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter mobile" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+            <select id="u-role" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select Role --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+            <input type="password" id="u-password" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter password" />
+        </div>
+    </div>
+    <div class="mt-4">
+        <button onclick="createUser()" class="px-6 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Create User</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function loadDropdowns() {
+        try {
+            const rolesData = await apiCall('GET', '/api/roles');
+            const roles = Array.isArray(rolesData) ? rolesData : (rolesData.items || rolesData.data || []);
+            const roleSel = document.getElementById('u-role');
+            roles.forEach(r => {
+                const id = r.id || r._id;
+                const name = r.name || r.role_name || '';
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = name;
+                roleSel.appendChild(opt);
+            });
+        } catch (e) { showAlert('warning', 'Could not load roles dropdown'); }
+    }
+
+    async function createUser() {
+        const name = document.getElementById('u-name').value.trim();
+        const username = document.getElementById('u-username').value.trim();
+        const password = document.getElementById('u-password').value;
+        if (!name || !username || !password) { showAlert('error', 'Name, username and password are required'); return; }
+        const roleId = document.getElementById('u-role').value;
+        try {
+            await apiCall('POST', '/api/users', {
+                name,
+                username,
+                email: document.getElementById('u-email').value || null,
+                mobile: document.getElementById('u-mobile').value || null,
+                roleId: roleId ? parseInt(roleId) : null,
+                password
+            });
+            showAlert('success', 'User created successfully');
+            document.querySelectorAll('input').forEach(el => { el.value = ''; });
+            document.getElementById('u-role').value = '';
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadDropdowns();
+</script>
+}

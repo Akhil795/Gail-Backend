@@ -1,0 +1,69 @@
+@page
+@model GailAMS.Web.Pages.Consumable.IssueConsumableListModel
+@{
+    ViewData["Title"] = "Issue Consumable List";
+    ViewData["Breadcrumb"] = new[] { "Consumable Management", "Issue Consumable List" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Consumable Issue List</h2>
+        <div class="flex gap-2">
+            <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+            <a href="/Consumable/IssueConsumable" class="px-4 py-1.5 text-white text-sm rounded font-medium" style="background:#28a745">+ Issue Consumable</a>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Issue No</th>
+                    <th class="pb-2 px-2">Issue Date</th>
+                    <th class="pb-2 px-2">Employee</th>
+                    <th class="pb-2 px-2">Items</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="5" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+<script>
+    async function loadList() {
+        try {
+            const data = await apiCall('GET', '/api/issue-consumables');
+            const tbody = document.getElementById('tbody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">No issue records found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map((item, i) => {
+                const id = item.id || item._id;
+                const issueNo = item.issueNo || item.issue_no || ('IC-' + String(id).padStart(4, '0'));
+                const empName = (item.employee && item.employee.name) || item.employee_name || '—';
+                const itemsCount = item.itemsCount ?? item.items_count ?? (item.items ? item.items.length : 0);
+                const dateStr = item.createdAt ? fmtDate(item.createdAt) : '—';
+                const searchStr = (empName + ' ' + issueNo).toLowerCase();
+                return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchStr}">
+                    <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                    <td class="py-2.5 px-2 font-medium">${issueNo}</td>
+                    <td class="py-2.5 px-2">${dateStr}</td>
+                    <td class="py-2.5 px-2 font-medium">${empName}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">${itemsCount} item(s)</span></td>
+                </tr>`;
+            }).join('');
+        } catch(e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Failed to load records.</td></tr>';
+        }
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    loadList();
+</script>
+}

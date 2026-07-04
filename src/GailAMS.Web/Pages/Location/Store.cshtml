@@ -1,0 +1,149 @@
+@page
+@model GailAMS.Web.Pages.Location.StoreModel
+@{
+    ViewData["Title"] = "Store";
+    ViewData["Breadcrumb"] = new[] { "Location Management", "Store" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Store</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">State <span class="text-red-500">*</span></label>
+            <input type="text" id="s-state" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter state" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Store Name <span class="text-red-500">*</span></label>
+            <input type="text" id="s-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter store name" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+            <input type="text" id="s-remarks" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Remarks" />
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="saveStore()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add</button>
+        <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Store List</h2>
+        <input type="text" id="search-input" placeholder="Search stores..." oninput="filterTable()"
+               class="border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400 w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">State</th>
+                    <th class="pb-2 px-2">Store Name</th>
+                    <th class="pb-2 px-2">Remarks</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="5" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function loadStores() {
+        try {
+            const data = await apiCall('GET', '/api/stores');
+            const items = Array.isArray(data) ? data : (data.items || data.data || []);
+            renderTable(items);
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Failed to load stores.</td></tr>';
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">No stores found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const state = item.state || '';
+            const name = item.name || item.store_name || '';
+            const remarks = item.remarks || '';
+            const searchVal = (state + ' ' + name).toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchVal}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2">${state}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${remarks || '—'}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick="editItem(${id}, ${JSON.stringify(state)}, ${JSON.stringify(name)}, ${JSON.stringify(remarks)})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${id})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    async function saveStore() {
+        const id = document.getElementById('edit-id').value;
+        const state = document.getElementById('s-state').value.trim();
+        const name = document.getElementById('s-name').value.trim();
+        if (!state || !name) { showAlert('error', 'State and name are required'); return; }
+        const body = { state, name, remarks: document.getElementById('s-remarks').value || null };
+        try {
+            if (id) {
+                await apiCall('PUT', '/api/stores/' + id, body);
+                showAlert('success', 'Store updated');
+            } else {
+                await apiCall('POST', '/api/stores', body);
+                showAlert('success', 'Store added');
+            }
+            cancelEdit();
+            await loadStores();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editItem(id, state, name, remarks) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('s-state').value = state;
+        document.getElementById('s-name').value = name;
+        document.getElementById('s-remarks').value = remarks;
+        document.getElementById('form-title').textContent = 'Edit Store';
+        document.getElementById('save-btn').textContent = 'Update';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        ['s-state','s-name','s-remarks'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('form-title').textContent = 'Add Store';
+        document.getElementById('save-btn').textContent = 'Add';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this store?')) return;
+        try {
+            await apiCall('DELETE', '/api/stores/' + id);
+            showAlert('success', 'Store deleted');
+            await loadStores();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadStores();
+</script>
+}
