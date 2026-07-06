@@ -1,0 +1,281 @@
+@page
+@model GailAMS.Web.Pages.Employee.EmployeeModel
+@{
+    ViewData["Title"] = "Employee";
+    ViewData["Breadcrumb"] = new[] { "Employee Management", "Employee" };
+}
+
+<!-- Add/Edit Modal trigger -->
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Employee Management</h2>
+        <button onclick="openForm()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">+ Add Employee</button>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Employee List</h2>
+        <input type="text" id="search-input" placeholder="Search employees..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">CPF No</th>
+                    <th class="pb-2 px-2">Name</th>
+                    <th class="pb-2 px-2">Designation</th>
+                    <th class="pb-2 px-2">Department</th>
+                    <th class="pb-2 px-2">Employment Type</th>
+                    <th class="pb-2 px-2">Location</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="8" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="emp-modal" class="modal-overlay hidden">
+    <div class="modal-box xl">
+        <div class="modal-header">
+            <h3 class="font-semibold text-gray-800" id="modal-title">Add Employee</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-id" />
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Employment Type <span class="text-red-500">*</span></label>
+                    <select id="e-emptype" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">CPF No</label>
+                    <input type="text" id="e-cpf" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="e-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contact No</label>
+                    <input type="text" id="e-contact" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="e-email" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                    <input type="text" id="e-desig" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                    <select id="e-dept" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Grade</label>
+                    <input type="text" id="e-grade" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                    <input type="date" id="e-dob" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Joining Date</label>
+                    <input type="date" id="e-join" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Termination Date</label>
+                    <input type="date" id="e-term" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                    <select id="e-loc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sub Location</label>
+                    <select id="e-subloc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="closeModal()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Cancel</button>
+                <button onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Save Employee</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let allEmployees = [];
+
+    function populateSelect(id, items, valueFn, labelFn) {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">-- Select --</option>';
+        items.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = valueFn(item);
+            opt.textContent = labelFn(item);
+            sel.appendChild(opt);
+        });
+        if (current) sel.value = current;
+    }
+
+    async function loadDropdowns() {
+        const [ets, depts, locs, sublocs] = await Promise.all([
+            apiCall('GET', '/api/employment-types').catch(() => []),
+            apiCall('GET', '/api/departments').catch(() => []),
+            apiCall('GET', '/api/locations').catch(() => []),
+            apiCall('GET', '/api/sub-locations').catch(() => []),
+        ]);
+        const toArr = d => Array.isArray(d) ? d : (d.data || d.items || []);
+        populateSelect('e-emptype', toArr(ets), i => i.id || i._id, i => i.name || i.employment_type || '');
+        populateSelect('e-dept', toArr(depts), i => i.id || i._id, i => i.name || '');
+        populateSelect('e-loc', toArr(locs), i => i.id || i._id, i => i.name || '');
+        populateSelect('e-subloc', toArr(sublocs), i => i.id || i._id, i => i.name || '');
+    }
+
+    async function loadData() {
+        try {
+            const data = await apiCall('GET', '/api/employees');
+            allEmployees = Array.isArray(data) ? data : (data.data || data.items || []);
+            renderTable();
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="8" class="py-8 text-center text-red-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function renderTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allEmployees.filter(item => {
+            const name = (item.name || '').toLowerCase();
+            const cpf = (item.cpfNo || item.emp_code || item.cpf_no || '').toLowerCase();
+            const desig = (item.designation || '').toLowerCase();
+            return name.includes(q) || cpf.includes(q) || desig.includes(q);
+        });
+        const tbody = document.getElementById('tbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">No employees found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map((item, i) => {
+            const id = item.id || item._id;
+            const cpf = item.cpfNo || item.emp_code || item.cpf_no || '';
+            const dept = item.department?.name || item.department_name || item.department || '';
+            const empType = item.employmentType?.name || item.employment_type || '';
+            const loc = item.location?.name || item.location_name || item.location || '';
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${(item.name||'').toLowerCase()} ${cpf.toLowerCase()} ${(item.designation||'').toLowerCase()}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${cpf || '—'}</td>
+                <td class="py-2.5 px-2 font-medium">${item.name || ''}</td>
+                <td class="py-2.5 px-2 text-gray-500">${item.designation || '—'}</td>
+                <td class="py-2.5 px-2 text-gray-500">${dept || '—'}</td>
+                <td class="py-2.5 px-2 text-gray-500">${empType || '—'}</td>
+                <td class="py-2.5 px-2 text-gray-500">${loc || '—'}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick='editItem(${JSON.stringify(item)})' class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        renderTable();
+    }
+
+    function openForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('modal-title').textContent = 'Add Employee';
+        ['e-emptype','e-cpf','e-name','e-contact','e-email','e-desig','e-dept','e-grade','e-dob','e-join','e-term','e-loc','e-subloc'].forEach(id => {
+            const el = document.getElementById(id); if(el) el.value = '';
+        });
+        document.getElementById('emp-modal').classList.remove('hidden');
+    }
+
+    function editItem(item) {
+        document.getElementById('edit-id').value = item.id || item._id;
+        document.getElementById('modal-title').textContent = 'Edit Employee';
+        document.getElementById('e-emptype').value = item.employmentTypeId || item.employment_type_id || '';
+        document.getElementById('e-cpf').value = item.cpfNo || item.cpf_no || '';
+        document.getElementById('e-name').value = item.name || '';
+        document.getElementById('e-contact').value = item.contactNo || item.phone || '';
+        document.getElementById('e-email').value = item.email || '';
+        document.getElementById('e-desig').value = item.designation || '';
+        document.getElementById('e-dept').value = item.departmentId || item.department_id || '';
+        document.getElementById('e-grade').value = item.grade || '';
+        document.getElementById('e-dob').value = item.dateOfBirth ? item.dateOfBirth.split('T')[0] : '';
+        document.getElementById('e-join').value = item.joiningDate ? item.joiningDate.split('T')[0] : '';
+        document.getElementById('e-term').value = item.terminationDate ? item.terminationDate.split('T')[0] : '';
+        document.getElementById('e-loc').value = item.locationId || item.location_id || '';
+        document.getElementById('e-subloc').value = item.subLocationId || item.sub_location_id || '';
+        document.getElementById('emp-modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('emp-modal').classList.add('hidden'); }
+
+    async function saveItem() {
+        const id = document.getElementById('edit-id').value;
+        const empTypeId = document.getElementById('e-emptype').value;
+        const name = document.getElementById('e-name').value.trim();
+        if (!empTypeId || !name) { showAlert('error', 'Employment type and name are required'); return; }
+        const dob = document.getElementById('e-dob').value;
+        const join = document.getElementById('e-join').value;
+        const term = document.getElementById('e-term').value;
+        const deptId = document.getElementById('e-dept').value;
+        const locId = document.getElementById('e-loc').value;
+        const subLocId = document.getElementById('e-subloc').value;
+        const payload = {
+            employmentTypeId: parseInt(empTypeId), name,
+            cpfNo: document.getElementById('e-cpf').value || null,
+            contactNo: document.getElementById('e-contact').value || null,
+            email: document.getElementById('e-email').value || null,
+            designation: document.getElementById('e-desig').value || null,
+            departmentId: deptId ? parseInt(deptId) : null,
+            grade: document.getElementById('e-grade').value || null,
+            dateOfBirth: dob || null, joiningDate: join || null, terminationDate: term || null,
+            locationId: locId ? parseInt(locId) : null,
+            subLocationId: subLocId ? parseInt(subLocId) : null,
+        };
+        try {
+            if (id) {
+                await apiCall('PUT', `/api/employees/${id}`, payload);
+                showAlert('success', 'Employee updated');
+            } else {
+                await apiCall('POST', '/api/employees', payload);
+                showAlert('success', 'Employee added');
+            }
+            closeModal();
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this employee?')) return;
+        try {
+            await apiCall('DELETE', `/api/employees/${id}`);
+            showAlert('success', 'Deleted');
+            await loadData();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadDropdowns();
+    loadData();
+</script>
+}

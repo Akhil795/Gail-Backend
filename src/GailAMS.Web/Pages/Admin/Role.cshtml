@@ -1,0 +1,234 @@
+@page
+@model GailAMS.Web.Pages.Admin.RoleModel
+@{
+    ViewData["Title"] = "Role";
+    ViewData["Breadcrumb"] = new[] { "Admin Management", "Role" };
+}
+
+<!-- Add/Edit Form -->
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Role</h2>
+    <input type="hidden" id="edit-id" value="">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Role Name <span class="text-red-500">*</span></label>
+            <input type="text" id="role-name" placeholder="Enter role name"
+                   class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Departments</label>
+            <select id="role-depts" multiple class="w-full border border-gray-300 rounded px-3 py-2 text-sm" style="height:80px">
+            </select>
+            <p class="text-xs text-gray-400 mt-1">Hold Ctrl/Cmd to select multiple</p>
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="saveRole()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add Role</button>
+        <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+    </div>
+</div>
+
+<!-- List -->
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Role List</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-12">#</th>
+                    <th class="pb-2 px-2">Role Name</th>
+                    <th class="pb-2 px-2">Departments</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="role-tbody">
+                <tr id="loading-row"><td colspan="4" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Permissions Modal -->
+<div id="perm-modal" class="modal-overlay hidden">
+    <div class="modal-box lg">
+        <div class="modal-header">
+            <h3 class="font-semibold text-gray-800" id="perm-modal-title">Set Permissions</h3>
+            <button onclick="closePermModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4" id="perm-checkboxes">
+                <p class="text-gray-400 text-sm col-span-3">Loading permissions...</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="savePermissions()" class="px-4 py-2 text-white text-sm rounded" style="background:#28a745">Save Permissions</button>
+                <button onclick="closePermModal()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentRoleId = null;
+    let allDepartments = [];
+    let allPermissions = [];
+
+    async function init() {
+        try {
+            const [depts, roles] = await Promise.all([
+                apiCall('GET', '/api/departments/dropdown'),
+                apiCall('GET', '/api/roles')
+            ]);
+            allDepartments = Array.isArray(depts) ? depts : (depts.items || depts.data || []);
+            const sel = document.getElementById('role-depts');
+            sel.innerHTML = allDepartments.map(d => {
+                const id = d.id || d._id;
+                const name = d.name || d.department_name || '';
+                return `<option value="${id}">${name}</option>`;
+            }).join('');
+            const roleList = Array.isArray(roles) ? roles : (roles.items || roles.data || []);
+            renderTable(roleList);
+        } catch (e) {
+            document.getElementById('role-tbody').innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    async function loadRoles() {
+        try {
+            const data = await apiCall('GET', '/api/roles');
+            const items = Array.isArray(data) ? data : (data.items || data.data || []);
+            renderTable(items);
+        } catch (e) { showAlert('error', 'Failed to load roles'); }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('role-tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-gray-400">No roles found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const name = item.name || item.role_name || '';
+            const depts = item.departments || item.departmentNames || [];
+            const deptNames = Array.isArray(depts)
+                ? depts.map(d => (typeof d === 'string' ? d : (d.name || d.department_name || ''))).join(', ')
+                : '';
+            const deptIds = Array.isArray(depts)
+                ? depts.map(d => typeof d === 'object' ? (d.id || d._id) : null).filter(Boolean)
+                : (item.departmentIds || []);
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${deptNames || '—'}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="editRole(${id}, ${JSON.stringify(name)}, ${JSON.stringify(deptIds)})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="openPermissions(${id})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#17a2b8">Permissions</button>
+                        <button onclick="deleteRole(${id})"
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    async function saveRole() {
+        const id = document.getElementById('edit-id').value;
+        const name = document.getElementById('role-name').value.trim();
+        if (!name) { showAlert('error', 'Role name is required'); return; }
+        const depts = Array.from(document.getElementById('role-depts').selectedOptions).map(o => parseInt(o.value));
+        try {
+            if (id) {
+                await apiCall('PUT', '/api/roles/' + id, { name, departmentIds: depts });
+                showAlert('success', 'Role updated');
+            } else {
+                await apiCall('POST', '/api/roles', { name, departmentIds: depts });
+                showAlert('success', 'Role added');
+            }
+            cancelEdit();
+            await loadRoles();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editRole(id, name, deptIds) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('role-name').value = name;
+        const sel = document.getElementById('role-depts');
+        Array.from(sel.options).forEach(o => { o.selected = deptIds.includes(parseInt(o.value)); });
+        document.getElementById('form-title').textContent = 'Edit Role';
+        document.getElementById('save-btn').textContent = 'Update Role';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('role-name').value = '';
+        Array.from(document.getElementById('role-depts').options).forEach(o => o.selected = false);
+        document.getElementById('form-title').textContent = 'Add Role';
+        document.getElementById('save-btn').textContent = 'Add Role';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteRole(id) {
+        if (!confirm('Delete this role?')) return;
+        try {
+            await apiCall('DELETE', '/api/roles/' + id);
+            showAlert('success', 'Role deleted');
+            await loadRoles();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    async function openPermissions(roleId) {
+        currentRoleId = roleId;
+        document.getElementById('perm-modal').classList.remove('hidden');
+        document.getElementById('perm-checkboxes').innerHTML = '<p class="text-gray-400 text-sm col-span-3">Loading permissions...</p>';
+        try {
+            const [rolePerms, allPermsData] = await Promise.all([
+                apiCall('GET', '/api/roles/' + roleId + '/permissions'),
+                allPermissions.length ? Promise.resolve(allPermissions) : apiCall('GET', '/api/roles/' + roleId + '/permissions')
+            ]);
+            // Load all available permissions from roles endpoint if not cached
+            if (!allPermissions.length) {
+                try {
+                    const rolesData = await apiCall('GET', '/api/roles');
+                    // Use assigned permissions as base for display
+                } catch (_) {}
+            }
+            const assigned = Array.isArray(rolePerms) ? rolePerms : (rolePerms.permissions || rolePerms.data || []);
+            const assignedIds = assigned.map(p => p.id || p._id || p);
+
+            // Render with assigned permissions shown as checkboxes
+            if (!assigned.length) {
+                document.getElementById('perm-checkboxes').innerHTML = '<p class="text-gray-400 text-sm col-span-3">No permissions available for this role.</p>';
+                return;
+            }
+            document.getElementById('perm-checkboxes').innerHTML = assigned.map(p => {
+                const pid = p.id || p._id;
+                const pname = p.name || p.permissionName || pid;
+                const pmod = p.module || p.moduleName || '';
+                return `<label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" class="perm-cb" value="${pid}" checked />
+                    <span>${pname} <span class="text-xs text-gray-400">(${pmod})</span></span>
+                </label>`;
+            }).join('');
+        } catch (e) { showAlert('error', 'Failed to load permissions'); }
+    }
+
+    function closePermModal() { document.getElementById('perm-modal').classList.add('hidden'); }
+
+    async function savePermissions() {
+        const ids = Array.from(document.querySelectorAll('.perm-cb:checked')).map(cb => parseInt(cb.value));
+        try {
+            await apiCall('POST', '/api/roles/' + currentRoleId + '/permissions', { permissionIds: ids });
+            showAlert('success', 'Permissions updated');
+            closePermModal();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    init();
+</script>
+}

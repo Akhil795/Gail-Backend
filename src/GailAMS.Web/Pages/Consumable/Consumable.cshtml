@@ -1,0 +1,253 @@
+@page
+@model GailAMS.Web.Pages.Consumable.ConsumableModel
+@{
+    ViewData["Title"] = "Consumable";
+    ViewData["Breadcrumb"] = new[] { "Consumable Management", "Consumable" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Consumable Management</h2>
+        <button onclick="openForm()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">+ Add Consumable</button>
+    </div>
+</div>
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Consumable List</h2>
+        <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Name</th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Type</th>
+                    <th class="pb-2 px-2">Stock Qty</th>
+                    <th class="pb-2 px-2">Unit Price</th>
+                    <th class="pb-2 px-2">Vendor</th>
+                    <th class="pb-2 px-2">Status</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="9" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="c-modal" class="modal-overlay hidden">
+    <div class="modal-box xl">
+        <div class="modal-header">
+            <h3 class="font-semibold text-gray-800" id="modal-title">Add Consumable</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-id" />
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="c-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Asset Type</label>
+                    <select id="c-at" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Consumable Type</label>
+                    <input type="text" id="c-type" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Make</label>
+                    <input type="text" id="c-make" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
+                    <input type="text" id="c-model" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vendor Name</label>
+                    <input type="text" id="c-vname" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Vendor Contact</label>
+                    <input type="text" id="c-vcontact" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Unit Price</label>
+                    <input type="number" id="c-price" min="0" step="0.01" value="0" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Stock Qty</label>
+                    <input type="number" id="c-sqty" min="0" value="0" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Min Stock Level</label>
+                    <input type="number" id="c-lst" min="0" value="5" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">HSN Code</label>
+                    <input type="text" id="c-hsn" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">UOM</label>
+                    <input type="text" id="c-uom" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" id="c-desc" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="closeModal()" class="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700">Cancel</button>
+                <button onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let allItems = [];
+
+    async function loadConsumables() {
+        try {
+            allItems = await apiCall('GET', '/api/consumables');
+            renderTable(allItems);
+        } catch(e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="9" class="py-8 text-center text-gray-400">Failed to load consumables.</td></tr>';
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-gray-400">No consumables found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const name = item.name || '';
+            const atName = (item.assetType && item.assetType.name) || item.asset_type_name || '—';
+            const ctype = item.consumableType || item.consumable_type || '—';
+            const stock = item.stockQty ?? item.stock_qty ?? 0;
+            const minStock = item.minStockLevel ?? item.min_stock_level ?? 0;
+            const price = item.unitPrice ?? item.unit_price ?? 0;
+            const vendor = item.vendorName || item.vendor_name || '—';
+            const isLow = stock <= minStock;
+            const statusBadge = isLow
+                ? '<span class="px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium">Low Stock</span>'
+                : '<span class="px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-medium">OK</span>';
+            const searchStr = (name + ' ' + ctype).toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchStr}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2 text-gray-500">${atName}</td>
+                <td class="py-2.5 px-2">${ctype}</td>
+                <td class="py-2.5 px-2">${stock}</td>
+                <td class="py-2.5 px-2">₹${parseFloat(price).toFixed(2)}</td>
+                <td class="py-2.5 px-2 text-gray-500">${vendor}</td>
+                <td class="py-2.5 px-2">${statusBadge}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick='editItem(${JSON.stringify(item).replace(/'/g,"&#39;")})' class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${JSON.stringify(id)})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    async function loadAssetTypes() {
+        try {
+            const ats = await apiCall('GET', '/api/asset-types');
+            const sel = document.getElementById('c-at');
+            sel.innerHTML = '<option value="">-- Select --</option>' + ats.map(a => `<option value="${a.id||a._id}">${a.name}</option>`).join('');
+        } catch(e) {}
+    }
+
+    function openForm() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('modal-title').textContent = 'Add Consumable';
+        ['c-name','c-type','c-make','c-model','c-vname','c-vcontact','c-hsn','c-uom','c-desc'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('c-at').value = '';
+        document.getElementById('c-price').value = '0';
+        document.getElementById('c-sqty').value = '0';
+        document.getElementById('c-lst').value = '5';
+        document.getElementById('c-modal').classList.remove('hidden');
+    }
+
+    function editItem(item) {
+        document.getElementById('edit-id').value = item.id || item._id;
+        document.getElementById('modal-title').textContent = 'Edit Consumable';
+        document.getElementById('c-name').value = item.name || '';
+        document.getElementById('c-at').value = item.assetTypeId || '';
+        document.getElementById('c-type').value = item.consumableType || item.consumable_type || '';
+        document.getElementById('c-make').value = item.consumableMake || item.consumable_make || '';
+        document.getElementById('c-model').value = item.consumableModel || item.consumable_model || '';
+        document.getElementById('c-vname').value = item.vendorName || item.vendor_name || '';
+        document.getElementById('c-vcontact').value = item.vendorContact || item.vendor_contact || '';
+        document.getElementById('c-price').value = item.unitPrice ?? item.unit_price ?? 0;
+        document.getElementById('c-sqty').value = item.stockQty ?? item.stock_qty ?? 0;
+        document.getElementById('c-lst').value = item.minStockLevel ?? item.min_stock_level ?? 5;
+        document.getElementById('c-hsn').value = item.hsnCode || item.hsn_code || '';
+        document.getElementById('c-uom').value = item.uom || '';
+        document.getElementById('c-desc').value = item.description || '';
+        document.getElementById('c-modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('c-modal').classList.add('hidden'); }
+
+    async function saveItem() {
+        const name = document.getElementById('c-name').value.trim();
+        if (!name) { showAlert('error', 'Name is required'); return; }
+        const id = document.getElementById('edit-id').value;
+        const atId = document.getElementById('c-at').value;
+        const payload = {
+            name,
+            assetTypeId: atId ? parseInt(atId) : null,
+            consumableType: document.getElementById('c-type').value || null,
+            consumableMake: document.getElementById('c-make').value || null,
+            consumableModel: document.getElementById('c-model').value || null,
+            vendorName: document.getElementById('c-vname').value || null,
+            vendorContact: document.getElementById('c-vcontact').value || null,
+            unitPrice: parseFloat(document.getElementById('c-price').value) || 0,
+            stockQty: parseInt(document.getElementById('c-sqty').value) || 0,
+            minStockLevel: parseInt(document.getElementById('c-lst').value) || 5,
+            hsnCode: document.getElementById('c-hsn').value || null,
+            uom: document.getElementById('c-uom').value || null,
+            description: document.getElementById('c-desc').value || null
+        };
+        try {
+            if (id) {
+                await apiCall('PUT', `/api/consumables/${id}`, payload);
+            } else {
+                await apiCall('POST', '/api/consumables', payload);
+            }
+            showAlert('success', id ? 'Updated' : 'Added');
+            closeModal();
+            await loadConsumables();
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this consumable?')) return;
+        try {
+            await apiCall('DELETE', `/api/consumables/${id}`);
+            showAlert('success', 'Deleted');
+            await loadConsumables();
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    loadAssetTypes();
+    loadConsumables();
+</script>
+}

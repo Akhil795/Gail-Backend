@@ -9,3 +9,4 @@
 /home/shivank15012001/gail/src/GailAMS.Domain/obj/Debug/net10.0/refint/GailAMS.Domain.dll
 /home/shivank15012001/gail/src/GailAMS.Domain/obj/Debug/net10.0/GailAMS.Domain.pdb
 /home/shivank15012001/gail/src/GailAMS.Domain/obj/Debug/net10.0/ref/GailAMS.Domain.dll
+/home/shivank15012001/gail/src/GailAMS.Domain/obj/Debug/net10.0/GailAMS.Domain.sourcelink.json

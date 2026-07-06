@@ -1,0 +1,145 @@
+@page
+@model GailAMS.Web.Pages.Consumable.IssueConsumableModel
+@{
+    ViewData["Title"] = "Issue Consumable";
+    ViewData["Breadcrumb"] = new[] { "Consumable Management", "Issue Consumable" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Issue Consumable to Employee</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Type <span class="text-red-500">*</span></label>
+            <select id="ic-emptype" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee <span class="text-red-500">*</span></label>
+            <input type="text" id="ic-emp-search" placeholder="Search employee..." oninput="searchEmployee()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            <input type="hidden" id="ic-emp-id" />
+            <div id="emp-suggestions" class="border border-gray-200 rounded bg-white shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+            <p id="emp-selected" class="text-xs text-teal-600 mt-1"></p>
+        </div>
+    </div>
+    <div class="border border-gray-200 rounded p-4 mb-4">
+        <h3 class="font-medium text-gray-700 mb-3">Add Consumables</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Consumable</label>
+                <select id="ic-consumable" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- Select --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                <input type="number" id="ic-qty" min="1" value="1" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+                <input type="text" id="ic-remarks" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" placeholder="Optional" />
+            </div>
+            <div class="flex items-end">
+                <button onclick="addToList()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#17a2b8">Add</button>
+            </div>
+        </div>
+        <table class="w-full text-sm">
+            <thead><tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase"><th class="pb-2 px-2">Consumable</th><th class="pb-2 px-2">Qty</th><th class="pb-2 px-2">Remarks</th><th class="pb-2 px-2">Action</th></tr></thead>
+            <tbody id="ic-tbody"></tbody>
+        </table>
+        <p id="no-items-msg" class="text-gray-400 text-sm py-4 text-center">No consumables added yet.</p>
+    </div>
+    <button onclick="issueConsumables()" class="px-6 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Issue Consumables</button>
+</div>
+@section Scripts {
+<script>
+    let items = [];
+    let consumables = [];
+    let empTimer;
+
+    async function init() {
+        try {
+            const empTypes = await apiCall('GET', '/api/employment-types');
+            const sel = document.getElementById('ic-emptype');
+            sel.innerHTML = '<option value="">-- Select --</option>' + empTypes.map(et => `<option value="${et.id||et._id}">${et.name}</option>`).join('');
+        } catch(e) {}
+        try {
+            consumables = await apiCall('GET', '/api/consumables');
+            const cSel = document.getElementById('ic-consumable');
+            cSel.innerHTML = '<option value="">-- Select --</option>' + consumables.map(c => {
+                const id = c.id || c._id;
+                const label = (c.name || c.consumableType || c.consumable_type || id) + ' (Stock: ' + (c.stockQty ?? c.stock_qty ?? 0) + ')';
+                return `<option value="${id}">${label}</option>`;
+            }).join('');
+        } catch(e) {}
+    }
+
+    function searchEmployee() {
+        clearTimeout(empTimer);
+        const q = document.getElementById('ic-emp-search').value;
+        const etId = document.getElementById('ic-emptype').value;
+        if (q.length < 2) { document.getElementById('emp-suggestions').classList.add('hidden'); return; }
+        empTimer = setTimeout(async () => {
+            try {
+                let url = `/api/employees/search?q=${encodeURIComponent(q)}`;
+                if (etId) url += `&empTypeId=${etId}`;
+                const res = await apiCall('GET', url);
+                const box = document.getElementById('emp-suggestions');
+                box.innerHTML = '';
+                res.forEach(e => {
+                    const div = document.createElement('div');
+                    div.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-gray-100';
+                    div.textContent = `${e.name} (${e.empCode || e.emp_code || 'N/A'})`;
+                    div.onclick = () => {
+                        document.getElementById('ic-emp-id').value = e.id || e._id;
+                        document.getElementById('ic-emp-search').value = e.name;
+                        document.getElementById('emp-selected').textContent = `Selected: ${e.name}`;
+                        box.classList.add('hidden');
+                    };
+                    box.appendChild(div);
+                });
+                box.classList.toggle('hidden', !res.length);
+            } catch(e) {}
+        }, 300);
+    }
+
+    function addToList() {
+        const cid = document.getElementById('ic-consumable').value;
+        const qty = parseInt(document.getElementById('ic-qty').value) || 1;
+        if (!cid) { showAlert('error', 'Select a consumable'); return; }
+        const c = consumables.find(x => (x.id || x._id) == cid);
+        const label = c ? (c.name || c.consumableType || c.consumable_type || cid) : cid;
+        items.push({ consumableId: parseInt(cid), quantity: qty, remarks: document.getElementById('ic-remarks').value || null, label });
+        document.getElementById('ic-remarks').value = '';
+        renderList();
+    }
+
+    function renderList() {
+        const tbody = document.getElementById('ic-tbody');
+        document.getElementById('no-items-msg').style.display = items.length ? 'none' : 'block';
+        tbody.innerHTML = items.map((it, i) => `<tr class="border-b border-gray-50">
+            <td class="py-2 px-2 text-sm">${it.label}</td>
+            <td class="py-2 px-2">${it.quantity}</td>
+            <td class="py-2 px-2">${it.remarks || '—'}</td>
+            <td class="py-2 px-2"><button onclick="items.splice(${i},1);renderList()" class="px-2 py-1 text-white text-xs rounded" style="background:#dc3545">Remove</button></td>
+        </tr>`).join('');
+    }
+
+    async function issueConsumables() {
+        const etId = document.getElementById('ic-emptype').value;
+        const empId = document.getElementById('ic-emp-id').value;
+        if (!etId || !empId) { showAlert('error', 'Select employment type and employee'); return; }
+        if (items.length === 0) { showAlert('error', 'Add at least one consumable'); return; }
+        try {
+            await apiCall('POST', '/api/issue-consumables', {
+                employeeId: parseInt(empId),
+                empTypeId: parseInt(etId),
+                items: items.map(it => ({ consumableId: it.consumableId, quantity: it.quantity, remarks: it.remarks }))
+            });
+            showAlert('success', 'Consumables issued');
+            setTimeout(() => location.href = '/Consumable/IssueConsumableList', 800);
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    init();
+</script>
+}

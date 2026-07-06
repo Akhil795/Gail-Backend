@@ -1,0 +1,210 @@
+@page
+@model GailAMS.Web.Pages.Location.LocationModel
+@{
+    ViewData["Title"] = "Location";
+    ViewData["Breadcrumb"] = new[] { "Location Management", "Location" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5 mb-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" id="form-title" style="color:#20c997">Add Location</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Location Name <span class="text-red-500">*</span></label>
+            <input type="text" id="l-name" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" placeholder="Enter name" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">State</label>
+            <input type="text" id="l-state" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Store</label>
+            <select id="l-store" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select Store --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Plant Code</label>
+            <input type="text" id="l-plant" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">GST No</label>
+            <input type="text" id="l-gst" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">GL Code</label>
+            <input type="text" id="l-gl" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Contact Person</label>
+            <input type="text" id="l-contact" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+            <input type="text" id="l-address" class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-teal-400" />
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <button onclick="saveItem()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#28a745" id="save-btn">Add</button>
+        <button onclick="cancelEdit()" id="cancel-btn" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#6c757d">Cancel</button>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Location List</h2>
+        <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()"
+               class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Name</th>
+                    <th class="pb-2 px-2">State</th>
+                    <th class="pb-2 px-2">Store</th>
+                    <th class="pb-2 px-2">Plant Code</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="6" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    async function init() {
+        try {
+            const [locsData, storesData] = await Promise.all([
+                apiCall('GET', '/api/locations'),
+                apiCall('GET', '/api/stores')
+            ]);
+            const stores = Array.isArray(storesData) ? storesData : (storesData.items || storesData.data || []);
+            const storeSel = document.getElementById('l-store');
+            stores.forEach(s => {
+                const id = s.id || s._id;
+                const name = s.name || s.store_name || '';
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = name;
+                storeSel.appendChild(opt);
+            });
+            const items = Array.isArray(locsData) ? locsData : (locsData.items || locsData.data || []);
+            renderTable(items);
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-400">Failed to load locations.</td></tr>';
+        }
+    }
+
+    async function loadLocations() {
+        try {
+            const data = await apiCall('GET', '/api/locations');
+            const items = Array.isArray(data) ? data : (data.items || data.data || []);
+            renderTable(items);
+        } catch (e) { showAlert('error', 'Failed to load locations'); }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById('tbody');
+        if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-400">No locations found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = items.map((item, i) => {
+            const id = item.id || item._id;
+            const name = item.name || item.locationName || '';
+            const state = item.state || '';
+            const storeName = item.storeName || item.store_name || '—';
+            const plantCode = item.plantCode || item.plant_code || '';
+            const searchVal = (name + ' ' + state).toLowerCase();
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${searchVal}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 font-medium">${name}</td>
+                <td class="py-2.5 px-2">${state}</td>
+                <td class="py-2.5 px-2 text-gray-500">${storeName}</td>
+                <td class="py-2.5 px-2 text-gray-500">${plantCode}</td>
+                <td class="py-2.5 px-2">
+                    <div class="flex gap-2">
+                        <button onclick='editItem(${id}, ${JSON.stringify(item)})'
+                                class="px-3 py-1 text-white text-xs rounded" style="background:#28a745">Edit</button>
+                        <button onclick="deleteItem(${id})" class="px-3 py-1 text-white text-xs rounded" style="background:#dc3545">Delete</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        document.querySelectorAll('#tbody tr[data-search]').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
+    }
+
+    async function saveItem() {
+        const id = document.getElementById('edit-id').value;
+        const name = document.getElementById('l-name').value.trim();
+        if (!name) { showAlert('error', 'Name is required'); return; }
+        const storeVal = document.getElementById('l-store').value;
+        const body = {
+            name,
+            state: document.getElementById('l-state').value || null,
+            address: document.getElementById('l-address').value || null,
+            storeId: storeVal ? parseInt(storeVal) : null,
+            plantCode: document.getElementById('l-plant').value || null,
+            gstNo: document.getElementById('l-gst').value || null,
+            glCode: document.getElementById('l-gl').value || null,
+            contactPerson: document.getElementById('l-contact').value || null,
+        };
+        try {
+            if (id) {
+                await apiCall('PUT', '/api/locations/' + id, body);
+                showAlert('success', 'Location updated');
+            } else {
+                await apiCall('POST', '/api/locations', body);
+                showAlert('success', 'Location added');
+            }
+            cancelEdit();
+            await loadLocations();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function editItem(id, item) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('l-name').value = item.name || '';
+        document.getElementById('l-state').value = item.state || '';
+        document.getElementById('l-address').value = item.address || '';
+        document.getElementById('l-store').value = item.storeId || item.store_id || '';
+        document.getElementById('l-plant').value = item.plantCode || item.plant_code || '';
+        document.getElementById('l-gst').value = item.gstNo || item.gst_no || '';
+        document.getElementById('l-gl').value = item.glCode || item.gl_code || '';
+        document.getElementById('l-contact').value = item.contactPerson || item.contact_person || '';
+        document.getElementById('form-title').textContent = 'Edit Location';
+        document.getElementById('save-btn').textContent = 'Update';
+        document.getElementById('cancel-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-id').value = '';
+        ['l-name','l-state','l-address','l-plant','l-gst','l-gl','l-contact'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('l-store').value = '';
+        document.getElementById('form-title').textContent = 'Add Location';
+        document.getElementById('save-btn').textContent = 'Add';
+        document.getElementById('cancel-btn').classList.add('hidden');
+    }
+
+    async function deleteItem(id) {
+        if (!confirm('Delete this location?')) return;
+        try {
+            await apiCall('DELETE', '/api/locations/' + id);
+            showAlert('success', 'Location deleted');
+            await loadLocations();
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    init();
+</script>
+}

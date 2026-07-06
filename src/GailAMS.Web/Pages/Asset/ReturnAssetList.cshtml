@@ -1,0 +1,84 @@
+@page
+@model GailAMS.Web.Pages.Asset.ReturnAssetListModel
+@{
+    ViewData["Title"] = "Return Asset List";
+    ViewData["Breadcrumb"] = new[] { "Asset Management", "Return Asset List" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Return Asset List</h2>
+        <div class="flex gap-2">
+            <input type="text" id="search-input" placeholder="Search..." oninput="filterTable()" class="border border-gray-300 rounded px-3 py-1.5 text-sm w-56" />
+            <a href="/Asset/ReturnAsset" class="px-4 py-1.5 text-white text-sm rounded font-medium" style="background:#dc3545">+ Return Asset</a>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10">#</th>
+                    <th class="pb-2 px-2">Return No</th>
+                    <th class="pb-2 px-2">Return Date</th>
+                    <th class="pb-2 px-2">Employee</th>
+                    <th class="pb-2 px-2">CPF No</th>
+                    <th class="pb-2 px-2">Assets</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr id="loading-row"><td colspan="6" class="py-8 text-center text-gray-400">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+<script>
+    let allItems = [];
+
+    async function loadData() {
+        try {
+            const data = await apiCall('GET', '/api/return-assets');
+            allItems = Array.isArray(data) ? data : (data.data || data.items || []);
+            renderTable();
+        } catch (e) {
+            document.getElementById('tbody').innerHTML = '<tr><td colspan="6" class="py-8 text-center text-red-400">Failed to load data.</td></tr>';
+        }
+    }
+
+    function renderTable() {
+        const q = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allItems.filter(item => {
+            const empName = (item.employee?.name || item.employee_name || '').toLowerCase();
+            const cpf = (item.employee?.empCode || item.employee?.emp_code || item.emp_code || '').toLowerCase();
+            return empName.includes(q) || cpf.includes(q);
+        });
+        const tbody = document.getElementById('tbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-400">No return records found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map((item, i) => {
+            const empName = item.employee?.name || item.employee_name || '';
+            const cpf = item.employee?.empCode || item.employee?.emp_code || item.emp_code || '';
+            const returnNo = item.returnNo || item.return_no || '';
+            const createdAt = item.createdAt || item.created_at || item.returnedOn || item.returned_on || '';
+            const count = item.assetsCount || item.assets_count || (Array.isArray(item.assets) ? item.assets.length : 0);
+            return `<tr class="border-b border-gray-50 hover:bg-gray-50" data-search="${empName.toLowerCase()} ${cpf.toLowerCase()}">
+                <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                <td class="py-2.5 px-2 text-gray-500 text-xs">${returnNo || '—'}</td>
+                <td class="py-2.5 px-2">${fmtDate(createdAt)}</td>
+                <td class="py-2.5 px-2 font-medium">${empName}</td>
+                <td class="py-2.5 px-2 text-gray-500">${cpf || '—'}</td>
+                <td class="py-2.5 px-2">
+                    <span class="px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-medium">${count} item(s)</span>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function filterTable() {
+        renderTable();
+    }
+
+    loadData();
+</script>
+}

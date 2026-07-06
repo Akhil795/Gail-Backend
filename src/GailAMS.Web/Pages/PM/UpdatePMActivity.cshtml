@@ -1,0 +1,155 @@
+@page
+@model GailAMS.Web.Pages.PM.UpdatePMActivityModel
+@{
+    ViewData["Title"] = "Update PM Activity";
+    ViewData["Breadcrumb"] = new[] { "PM", "Update PM Activity" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Update PM Activity</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee <span class="text-red-500">*</span></label>
+            <input type="text" id="up-emp-search" placeholder="Search employee..." oninput="searchEmployee()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            <input type="hidden" id="up-emp-id" />
+            <div id="emp-suggestions" class="border border-gray-200 rounded bg-white shadow-lg mt-1 hidden max-h-40 overflow-y-auto z-10 relative"></div>
+            <p id="emp-selected" class="text-xs text-teal-600 mt-1"></p>
+        </div>
+        <div class="flex items-end">
+            <button onclick="loadActivities()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#17a2b8">Load Activities</button>
+        </div>
+    </div>
+
+    <div id="activities-section" class="hidden mb-4">
+        <h3 class="font-medium text-gray-700 mb-3">Select PM Activity</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                        <th class="pb-2 px-2 w-10">Select</th>
+                        <th class="pb-2 px-2">Asset Type</th>
+                        <th class="pb-2 px-2">Make</th>
+                        <th class="pb-2 px-2">Model</th>
+                        <th class="pb-2 px-2">PM Done By</th>
+                        <th class="pb-2 px-2">PM Date</th>
+                    </tr>
+                </thead>
+                <tbody id="act-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="update-form" class="hidden border border-gray-200 rounded p-4">
+        <h3 class="font-medium text-gray-700 mb-3">Update PM Details</h3>
+        <input type="hidden" id="up-pm-id" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">PM Done By <span class="text-red-500">*</span></label>
+                <input type="text" id="up-doneby" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" placeholder="Name of engineer/technician" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Activity Date <span class="text-red-500">*</span></label>
+                <input type="date" id="up-date" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+                <input type="text" id="up-remarks" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Upload PM Report</label>
+                <input type="file" id="up-file" accept=".pdf,.doc,.docx,.jpg,.png" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            </div>
+        </div>
+        <button onclick="updateActivity()" class="px-6 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Update PM Activity</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let empTimer, activities = [];
+
+    function searchEmployee() {
+        clearTimeout(empTimer);
+        const q = document.getElementById('up-emp-search').value;
+        if (q.length < 2) { document.getElementById('emp-suggestions').classList.add('hidden'); return; }
+        empTimer = setTimeout(async () => {
+            try {
+                const res = await apiCall('GET', `/api/employees/search?q=${encodeURIComponent(q)}`);
+                const box = document.getElementById('emp-suggestions');
+                box.innerHTML = '';
+                res.forEach(e => {
+                    const div = document.createElement('div');
+                    div.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-gray-100';
+                    div.textContent = `${e.name} (${e.empCode || e.emp_code || 'N/A'})`;
+                    div.onclick = () => {
+                        document.getElementById('up-emp-id').value = e.id || e._id;
+                        document.getElementById('up-emp-search').value = e.name;
+                        document.getElementById('emp-selected').textContent = `Selected: ${e.name}`;
+                        box.classList.add('hidden');
+                    };
+                    box.appendChild(div);
+                });
+                box.classList.toggle('hidden', !res.length);
+            } catch(e) {}
+        }, 300);
+    }
+
+    async function loadActivities() {
+        const empId = document.getElementById('up-emp-id').value;
+        if (!empId) { showAlert('error', 'Select an employee'); return; }
+        try {
+            activities = await apiCall('GET', `/api/pm-activities?employeeId=${empId}`);
+            const tbody = document.getElementById('act-tbody');
+            tbody.innerHTML = activities.map((a, i) => {
+                const id = a.id || a._id;
+                const atName = (a.assetType && a.assetType.name) || a.asset_type_name || a.assetTypeName || '—';
+                const make = a.make || '—';
+                const model = a.model || '—';
+                const doneBy = a.pmDoneBy || a.pm_done_by || '—';
+                const dateVal = a.activityDate || a.pmDoneDate || a.pm_done_date || a.activity_date;
+                const dateStr = dateVal ? fmtDate(dateVal) : '—';
+                return `<tr class="border-b border-gray-50 hover:bg-gray-50 cursor-pointer" onclick="selectActivity(${JSON.stringify(id)},${JSON.stringify(doneBy)})">
+                    <td class="py-2.5 px-2"><input type="radio" name="act-radio" value="${id}" style="accent-color:#00acc1" /></td>
+                    <td class="py-2.5 px-2 font-medium">${atName}</td>
+                    <td class="py-2.5 px-2">${make}</td>
+                    <td class="py-2.5 px-2">${model}</td>
+                    <td class="py-2.5 px-2">${doneBy}</td>
+                    <td class="py-2.5 px-2">${dateStr}</td>
+                </tr>`;
+            }).join('');
+            if (!activities.length) tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-400">No PM activities found.</td></tr>';
+            document.getElementById('activities-section').classList.remove('hidden');
+            document.getElementById('update-form').classList.add('hidden');
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    function selectActivity(id, doneBy) {
+        document.getElementById('up-pm-id').value = id;
+        document.getElementById('up-doneby').value = doneBy;
+        document.getElementById('up-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('up-remarks').value = '';
+        document.getElementById('update-form').classList.remove('hidden');
+        document.querySelectorAll('[name="act-radio"]').forEach(r => r.checked = r.value == id);
+    }
+
+    async function updateActivity() {
+        const pmId = document.getElementById('up-pm-id').value;
+        const empId = document.getElementById('up-emp-id').value;
+        const doneBy = document.getElementById('up-doneby').value.trim();
+        const date = document.getElementById('up-date').value;
+        const remarks = document.getElementById('up-remarks').value;
+        const file = document.getElementById('up-file').files[0];
+        if (!doneBy || !date) { showAlert('error', 'PM Done By and Activity Date are required'); return; }
+        try {
+            const fd = new FormData();
+            fd.append('pmDoneBy', doneBy);
+            fd.append('activityDate', date);
+            fd.append('remarks', remarks || '');
+            fd.append('employeeId', empId);
+            if (file) fd.append('reportFile', file);
+            await apiForm(`/api/pm-activities/${pmId}`, fd, 'PUT');
+            showAlert('success', 'PM Activity updated');
+            setTimeout(() => location.reload(), 800);
+        } catch(e) { showAlert('error', e.message); }
+    }
+</script>
+}

@@ -15,3 +15,4 @@
 /home/shivank15012001/gail/src/GailAMS.Infrastructure/obj/Debug/net10.0/refint/GailAMS.Infrastructure.dll
 /home/shivank15012001/gail/src/GailAMS.Infrastructure/obj/Debug/net10.0/GailAMS.Infrastructure.pdb
 /home/shivank15012001/gail/src/GailAMS.Infrastructure/obj/Debug/net10.0/ref/GailAMS.Infrastructure.dll
+/home/shivank15012001/gail/src/GailAMS.Infrastructure/obj/Debug/net10.0/GailAMS.Infrastructure.sourcelink.json

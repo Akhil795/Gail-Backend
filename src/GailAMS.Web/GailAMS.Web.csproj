@@ -2,6 +2,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GailAMS.Application\GailAMS.Application.csproj" />
+    <ProjectReference Include="..\GailAMS.Infrastructure\GailAMS.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
   </ItemGroup>
 
   <PropertyGroup>

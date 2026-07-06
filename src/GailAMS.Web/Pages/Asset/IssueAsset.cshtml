@@ -1,0 +1,275 @@
+@page
+@model GailAMS.Web.Pages.Asset.IssueAssetModel
+@{
+    ViewData["Title"] = "Issue Asset";
+    ViewData["Breadcrumb"] = new[] { "Asset Management", "Issue Asset" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Issue Asset to Employee</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Type <span class="text-red-500">*</span></label>
+            <select id="ia-emptype" onchange="onEmpTypeChange()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee <span class="text-red-500">*</span></label>
+            <input type="text" id="ia-emp-search" placeholder="Search employee..." oninput="searchEmployee()"
+                   class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            <input type="hidden" id="ia-emp-id" />
+            <div id="emp-suggestions" class="border border-gray-200 rounded bg-white shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+            <p id="emp-selected" class="text-xs text-teal-600 mt-1"></p>
+        </div>
+    </div>
+
+    <!-- Asset Selection -->
+    <div class="border border-gray-200 rounded p-4 mb-4">
+        <h3 class="font-medium text-gray-700 mb-3">Add Assets</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Asset Type</label>
+                <select id="ia-at" onchange="onAssetTypeChange()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- All Types --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Make</label>
+                <select id="ia-make" onchange="onMakeChange()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- All Makes --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
+                <select id="ia-model" onchange="loadAvailableAssets()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- All Models --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Available Asset</label>
+                <select id="ia-asset" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                    <option value="">-- Select Asset --</option>
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <button onclick="addAssetToList()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#17a2b8">Add to List</button>
+        </div>
+        <table class="w-full text-sm" id="asset-list-table">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2">Asset</th>
+                    <th class="pb-2 px-2">Serial No</th>
+                    <th class="pb-2 px-2">Standby</th>
+                    <th class="pb-2 px-2">Common</th>
+                    <th class="pb-2 px-2">Remarks</th>
+                    <th class="pb-2 px-2">Action</th>
+                </tr>
+            </thead>
+            <tbody id="asset-list-tbody"></tbody>
+        </table>
+        <p id="no-assets-msg" class="text-gray-400 text-sm py-4 text-center">No assets added yet.</p>
+    </div>
+
+    <div class="flex gap-2">
+        <button onclick="issueAssets()" class="px-6 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Issue Assets</button>
+        <a href="/Asset/IssueAssetList" class="px-6 py-2 text-gray-700 text-sm rounded font-medium border border-gray-300 flex items-center">View Issue List</a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let assetItems = [];
+    let empSearchTimer;
+    let availableAssets = [];
+
+    async function loadDropdowns() {
+        const [ets, types] = await Promise.all([
+            apiCall('GET', '/api/employment-types').catch(() => []),
+            apiCall('GET', '/api/asset-types').catch(() => []),
+        ]);
+        const toArr = d => Array.isArray(d) ? d : (d.data || d.items || []);
+        const etSel = document.getElementById('ia-emptype');
+        toArr(ets).forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id || e._id;
+            opt.textContent = e.name || e.employment_type || '';
+            etSel.appendChild(opt);
+        });
+        const atSel = document.getElementById('ia-at');
+        toArr(types).forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t.id || t._id;
+            opt.textContent = t.asset_type_name || t.assetTypeName || t.name || '';
+            atSel.appendChild(opt);
+        });
+    }
+
+    function onEmpTypeChange() {
+        document.getElementById('ia-emp-id').value = '';
+        document.getElementById('ia-emp-search').value = '';
+        document.getElementById('emp-selected').textContent = '';
+        document.getElementById('emp-suggestions').classList.add('hidden');
+    }
+
+    function searchEmployee() {
+        clearTimeout(empSearchTimer);
+        const q = document.getElementById('ia-emp-search').value;
+        const empTypeId = document.getElementById('ia-emptype').value;
+        if (q.length < 2) { document.getElementById('emp-suggestions').classList.add('hidden'); return; }
+        empSearchTimer = setTimeout(async () => {
+            let url = `/api/employees/search?q=${encodeURIComponent(q)}`;
+            if (empTypeId) url += `&empTypeId=${empTypeId}`;
+            const res = await apiCall('GET', url).catch(() => []);
+            const data = Array.isArray(res) ? res : (res.data || res.items || []);
+            const box = document.getElementById('emp-suggestions');
+            box.innerHTML = '';
+            if (data.length === 0) { box.classList.add('hidden'); return; }
+            data.forEach(e => {
+                const div = document.createElement('div');
+                div.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-gray-100';
+                const cpf = e.cpfNo || e.cpf_no || e.emp_code || 'No CPF';
+                const empType = e.employmentType?.name || e.employment_type || '';
+                div.textContent = `${e.name} (${cpf}) - ${e.designation || ''}`;
+                div.onclick = () => {
+                    document.getElementById('ia-emp-id').value = e.id || e._id;
+                    document.getElementById('ia-emp-search').value = e.name;
+                    document.getElementById('emp-selected').textContent = `Selected: ${e.name} | ${empType}`;
+                    box.classList.add('hidden');
+                };
+                box.appendChild(div);
+            });
+            box.classList.remove('hidden');
+        }, 300);
+    }
+
+    async function onAssetTypeChange() {
+        const atId = document.getElementById('ia-at').value;
+        document.getElementById('ia-make').innerHTML = '<option value="">-- All Makes --</option>';
+        document.getElementById('ia-model').innerHTML = '<option value="">-- All Models --</option>';
+        document.getElementById('ia-asset').innerHTML = '<option value="">-- Select Asset --</option>';
+        availableAssets = [];
+        if (!atId) return;
+        try {
+            const makes = await apiCall('GET', `/api/assets/distinct-makes?assetTypeId=${atId}`).catch(() => []);
+            const makesArr = Array.isArray(makes) ? makes : (makes.data || makes.items || []);
+            const makeSel = document.getElementById('ia-make');
+            makesArr.forEach(m => {
+                const opt = document.createElement('option');
+                const val = m.makeId || m.id || m._id || m;
+                const label = m.makeName || m.name || m.make || m;
+                opt.value = val;
+                opt.textContent = label;
+                makeSel.appendChild(opt);
+            });
+        } catch (e) {}
+        await loadAvailableAssets();
+    }
+
+    async function onMakeChange() {
+        const atId = document.getElementById('ia-at').value;
+        const makeId = document.getElementById('ia-make').value;
+        document.getElementById('ia-model').innerHTML = '<option value="">-- All Models --</option>';
+        document.getElementById('ia-asset').innerHTML = '<option value="">-- Select Asset --</option>';
+        availableAssets = [];
+        if (!makeId) { await loadAvailableAssets(); return; }
+        try {
+            let url = `/api/assets/distinct-models?makeId=${makeId}`;
+            if (atId) url += `&assetTypeId=${atId}`;
+            const models = await apiCall('GET', url).catch(() => []);
+            const modelsArr = Array.isArray(models) ? models : (models.data || models.items || []);
+            const modelSel = document.getElementById('ia-model');
+            modelsArr.forEach(m => {
+                const opt = document.createElement('option');
+                const val = m.modelId || m.id || m._id || m;
+                const label = m.modelName || m.name || m.model || m;
+                opt.value = val;
+                opt.textContent = label;
+                modelSel.appendChild(opt);
+            });
+        } catch (e) {}
+        await loadAvailableAssets();
+    }
+
+    async function loadAvailableAssets() {
+        const atId = document.getElementById('ia-at').value;
+        const makeId = document.getElementById('ia-make').value;
+        const modelId = document.getElementById('ia-model').value;
+        let url = '/api/assets/available?';
+        const params = [];
+        if (modelId) params.push(`modelId=${modelId}`);
+        if (atId) params.push(`assetTypeId=${atId}`);
+        if (makeId) params.push(`makeId=${makeId}`);
+        url += params.join('&');
+        try {
+            const res = await apiCall('GET', url).catch(() => []);
+            availableAssets = Array.isArray(res) ? res : (res.data || res.items || []);
+            const sel = document.getElementById('ia-asset');
+            sel.innerHTML = '<option value="">-- Select Asset --</option>';
+            availableAssets.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a.id || a._id;
+                const typeName = a.assetType?.name || a.asset_type_name || '';
+                const serial = a.serialNo || a.serial_no || '';
+                opt.textContent = `${typeName} - ${serial} (${a.status || 'Available'})`;
+                sel.appendChild(opt);
+            });
+        } catch (e) {}
+    }
+
+    function addAssetToList() {
+        const assetId = document.getElementById('ia-asset').value;
+        if (!assetId) { showAlert('error', 'Select an asset'); return; }
+        if (assetItems.find(a => String(a.assetId) === String(assetId))) { showAlert('error', 'Asset already added'); return; }
+        const asset = availableAssets.find(a => String(a.id || a._id) === String(assetId));
+        const typeName = asset ? (asset.assetType?.name || asset.asset_type_name || '') : '';
+        const serial = asset ? (asset.serialNo || asset.serial_no || '') : '';
+        assetItems.push({ assetId: assetId, label: `${typeName} - ${serial}`, isStandby: false, isCommon: false, remarks: '' });
+        renderAssetList();
+    }
+
+    function renderAssetList() {
+        const tbody = document.getElementById('asset-list-tbody');
+        const noMsg = document.getElementById('no-assets-msg');
+        noMsg.style.display = assetItems.length ? 'none' : 'block';
+        tbody.innerHTML = assetItems.map((a, i) => `
+            <tr class="border-b border-gray-50">
+                <td class="py-2 px-2 text-sm">${a.label}</td>
+                <td class="py-2 px-2 text-sm text-gray-500">${a.assetId}</td>
+                <td class="py-2 px-2">
+                    <input type="checkbox" onchange="assetItems[${i}].isStandby=this.checked" ${a.isStandby ? 'checked' : ''} />
+                </td>
+                <td class="py-2 px-2"><input type="checkbox" onchange="assetItems[${i}].isCommon=this.checked" ${a.isCommon ? 'checked' : ''} /></td>
+                <td class="py-2 px-2"><input type="text" class="border border-gray-300 rounded px-2 py-1 text-xs w-24" value="${a.remarks}" onchange="assetItems[${i}].remarks=this.value" /></td>
+                <td class="py-2 px-2"><button onclick="removeAsset(${i})" class="px-2 py-1 text-white text-xs rounded" style="background:#dc3545">Remove</button></td>
+            </tr>`).join('');
+    }
+
+    function removeAsset(i) { assetItems.splice(i, 1); renderAssetList(); }
+
+    async function issueAssets() {
+        const empId = document.getElementById('ia-emp-id').value;
+        const empTypeId = document.getElementById('ia-emptype').value;
+        if (!empId || !empTypeId) { showAlert('error', 'Select employment type and employee'); return; }
+        if (assetItems.length === 0) { showAlert('error', 'Add at least one asset'); return; }
+        try {
+            const fd = new FormData();
+            fd.append('employeeId', empId);
+            fd.append('empTypeId', empTypeId);
+            fd.append('assets', JSON.stringify(assetItems.map(a => ({
+                assetId: a.assetId,
+                isStandby: a.isStandby,
+                isCommon: a.isCommon,
+                remarks: a.remarks || null
+            }))));
+            await apiForm('/api/issue-assets', fd, 'POST');
+            showAlert('success', 'Assets issued successfully');
+            setTimeout(() => location.href = '/Asset/IssueAssetList', 800);
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadDropdowns();
+</script>
+}

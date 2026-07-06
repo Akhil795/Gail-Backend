@@ -1,0 +1,219 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = GailAMS.Web
+build_property.RootNamespace = GailAMS.Web
+build_property.ProjectDir = /home/shivank15012001/gail/src/GailAMS.Web/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = /home/shivank15012001/gail/src/GailAMS.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Admin/CreateUser.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vQ3JlYXRlVXNlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Admin/Department.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vRGVwYXJ0bWVudC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Admin/Permission.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vUGVybWlzc2lvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Admin/Role.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vUm9sZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Admin/UserList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vVXNlckxpc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/Asset.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvQXNzZXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/AssetType.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvQXNzZXRUeXBlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/IssueAsset.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvSXNzdWVBc3NldC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/IssueAssetList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvSXNzdWVBc3NldExpc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/PrintBarcode.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvUHJpbnRCYXJjb2RlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/ReturnAsset.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvUmV0dXJuQXNzZXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Asset/ReturnAssetList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQXNzZXQvUmV0dXJuQXNzZXRMaXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Consumable/Consumable.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ29uc3VtYWJsZS9Db25zdW1hYmxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Consumable/IssueConsumable.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ29uc3VtYWJsZS9Jc3N1ZUNvbnN1bWFibGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Consumable/IssueConsumableList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ29uc3VtYWJsZS9Jc3N1ZUNvbnN1bWFibGVMaXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Employee/Employee.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvRW1wbG95ZWUvRW1wbG95ZWUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Employee/EmploymentType.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvRW1wbG95ZWUvRW1wbG95bWVudFR5cGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Location/Location.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvTG9jYXRpb24vTG9jYXRpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Location/Store.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvTG9jYXRpb24vU3RvcmUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Location/SubLocation.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvTG9jYXRpb24vU3ViTG9jYXRpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Logout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvTG9nb3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/PM/PreventiveMaintenance.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUE0vUHJldmVudGl2ZU1haW50ZW5hbmNlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/PM/PrintPMFormat.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUE0vUHJpbnRQTUZvcm1hdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/PM/UpdatePMActivity.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUE0vVXBkYXRlUE1BY3Rpdml0eS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/AMCWarrantyReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9BTUNXYXJyYW50eVJlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/AssetReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Bc3NldFJlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/AssetTransferReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Bc3NldFRyYW5zZmVyUmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/BuybackReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9CdXliYWNrUmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/ConsumableAvailabilityReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Db25zdW1hYmxlQXZhaWxhYmlsaXR5UmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/ConsumableIssueReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Db25zdW1hYmxlSXNzdWVSZXBvcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/ConsumableReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Db25zdW1hYmxlUmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/EmployeeReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9FbXBsb3llZVJlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/IssueAssetReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Jc3N1ZUFzc2V0UmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/PMActivityReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9QTUFjdGl2aXR5UmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Reports/UserReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUmVwb3J0cy9Vc2VyUmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/Shared/_LoginLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19Mb2dpbkxheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/shivank15012001/gail/src/GailAMS.Web/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-7a80tzs831

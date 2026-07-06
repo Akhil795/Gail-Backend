@@ -1,0 +1,127 @@
+@page
+@model GailAMS.Web.Pages.PM.PrintPMFormatModel
+@{
+    ViewData["Title"] = "Print PM Format";
+    ViewData["Breadcrumb"] = new[] { "PM", "Print PM Format" };
+}
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+        <h2 class="text-lg font-semibold" style="color:#20c997">Print PM Format</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee <span class="text-red-500">*</span></label>
+            <input type="text" id="pp-emp-search" placeholder="Search employee..." oninput="searchEmployee()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            <input type="hidden" id="pp-emp-id" />
+            <div id="emp-suggestions" class="border border-gray-200 rounded bg-white shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+            <p id="emp-selected" class="text-xs text-teal-600 mt-1"></p>
+        </div>
+        <div class="flex items-end gap-2">
+            <button onclick="loadPmFormat()" class="px-4 py-2 text-white text-sm rounded font-medium" style="background:#17a2b8">Load PM Format</button>
+            <button onclick="printPdf()" id="btn-pdf" class="px-4 py-2 text-white text-sm rounded font-medium hidden" style="background:#dc3545">Download PDF</button>
+        </div>
+    </div>
+
+    <div id="pm-result" class="hidden">
+        <div id="emp-card" class="rounded p-3 mb-4 text-white text-sm" style="background:#20c997">
+            <div class="font-semibold text-base" id="emp-name-display"></div>
+            <div id="emp-cpf-display" class="text-xs opacity-90 mt-0.5"></div>
+        </div>
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-medium text-gray-700">PM Activities</h3>
+            <button onclick="window.print()" class="px-4 py-1.5 text-white text-sm rounded font-medium" style="background:#28a745">Print</button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                        <th class="pb-2 px-2 w-10">#</th>
+                        <th class="pb-2 px-2">Asset Type</th>
+                        <th class="pb-2 px-2">Make</th>
+                        <th class="pb-2 px-2">Model</th>
+                        <th class="pb-2 px-2">PM Done By</th>
+                        <th class="pb-2 px-2">PM Date</th>
+                        <th class="pb-2 px-2">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="pm-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let empTimer;
+
+    function searchEmployee() {
+        clearTimeout(empTimer);
+        const q = document.getElementById('pp-emp-search').value;
+        if (q.length < 2) { document.getElementById('emp-suggestions').classList.add('hidden'); return; }
+        empTimer = setTimeout(async () => {
+            try {
+                const res = await apiCall('GET', `/api/employees/search?q=${encodeURIComponent(q)}`);
+                const box = document.getElementById('emp-suggestions');
+                box.innerHTML = '';
+                res.forEach(e => {
+                    const div = document.createElement('div');
+                    div.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-gray-100';
+                    div.textContent = `${e.name} (${e.empCode || e.emp_code || 'N/A'})`;
+                    div.onclick = () => {
+                        document.getElementById('pp-emp-id').value = e.id || e._id;
+                        document.getElementById('pp-emp-search').value = e.name;
+                        document.getElementById('emp-selected').textContent = `Selected: ${e.name}`;
+                        box.classList.add('hidden');
+                    };
+                    box.appendChild(div);
+                });
+                box.classList.toggle('hidden', !res.length);
+            } catch(e) {}
+        }, 300);
+    }
+
+    async function loadPmFormat() {
+        const empId = document.getElementById('pp-emp-id').value;
+        if (!empId) { showAlert('error', 'Select an employee'); return; }
+        try {
+            const data = await apiCall('GET', `/api/pm-activities?employeeId=${empId}`);
+            document.getElementById('emp-name-display').textContent = document.getElementById('pp-emp-search').value;
+            document.getElementById('emp-cpf-display').textContent = document.getElementById('emp-selected').textContent;
+            const tbody = document.getElementById('pm-tbody');
+            tbody.innerHTML = data.map((pm, i) => {
+                const atName = (pm.assetType && pm.assetType.name) || pm.asset_type_name || pm.assetTypeName || '—';
+                const make = pm.make || '—';
+                const model = pm.model || '—';
+                const doneBy = pm.pmDoneBy || pm.pm_done_by || '—';
+                const dateVal = pm.activityDate || pm.pmDoneDate || pm.pm_done_date || pm.activity_date;
+                const dateStr = dateVal ? fmtDate(dateVal) : '—';
+                return `<tr class="border-b border-gray-50 hover:bg-gray-50">
+                    <td class="py-2.5 px-2 text-gray-500">${i + 1}</td>
+                    <td class="py-2.5 px-2 font-medium">${atName}</td>
+                    <td class="py-2.5 px-2">${make}</td>
+                    <td class="py-2.5 px-2">${model}</td>
+                    <td class="py-2.5 px-2">${doneBy}</td>
+                    <td class="py-2.5 px-2">${dateStr}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-medium">Done</span></td>
+                </tr>`;
+            }).join('');
+            if (!data.length) tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">No PM activities found.</td></tr>';
+            document.getElementById('pm-result').classList.remove('hidden');
+            document.getElementById('btn-pdf').classList.remove('hidden');
+        } catch(e) { showAlert('error', e.message); }
+    }
+
+    async function printPdf() {
+        const empId = document.getElementById('pp-emp-id').value;
+        if (!empId) { showAlert('error', 'Select an employee first'); return; }
+        try {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+            const resp = await fetch(API_BASE + '/api/pm-activities/print/' + empId, { headers: { Authorization: 'Bearer ' + token } });
+            if (!resp.ok) throw new Error('Failed to fetch PDF');
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        } catch(e) { showAlert('error', e.message); }
+    }
+</script>
+}

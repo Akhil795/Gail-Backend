@@ -1,0 +1,152 @@
+@page
+@model GailAMS.Web.Pages.Asset.ReturnAssetModel
+@{
+    ViewData["Title"] = "Return Asset";
+    ViewData["Breadcrumb"] = new[] { "Asset Management", "Return Asset" };
+}
+
+<div class="bg-white rounded-lg shadow-sm p-5">
+    <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100" style="color:#20c997">Return Asset</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employment Type <span class="text-red-500">*</span></label>
+            <select id="ra-emptype" onchange="clearEmployee()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                <option value="">-- Select --</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Employee <span class="text-red-500">*</span></label>
+            <input type="text" id="ra-emp-search" placeholder="Search employee..." oninput="searchEmployee()" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" />
+            <input type="hidden" id="ra-emp-id" />
+            <div id="emp-suggestions" class="border border-gray-200 rounded bg-white shadow-lg mt-1 hidden max-h-40 overflow-y-auto"></div>
+            <p id="emp-selected" class="text-xs text-teal-600 mt-1"></p>
+        </div>
+    </div>
+    <button onclick="loadPending()" class="mb-4 px-4 py-2 text-white text-sm rounded font-medium" style="background:#17a2b8">Load Pending Assets</button>
+    <div id="pending-section" class="hidden">
+        <h3 class="font-medium text-gray-700 mb-2">Pending Assets (select to return)</h3>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200 text-left text-gray-600 text-xs uppercase">
+                    <th class="pb-2 px-2 w-10"><input type="checkbox" id="select-all" onchange="toggleAll(this)" /></th>
+                    <th class="pb-2 px-2">Asset Type</th>
+                    <th class="pb-2 px-2">Serial No</th>
+                    <th class="pb-2 px-2">Issued On</th>
+                    <th class="pb-2 px-2">Remarks</th>
+                </tr>
+            </thead>
+            <tbody id="pending-tbody"></tbody>
+        </table>
+        <button onclick="returnAssets()" class="mt-4 px-6 py-2 text-white text-sm rounded font-medium" style="background:#28a745">Return Selected</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let pendingItems = [];
+    let empSearchTimer;
+
+    async function loadDropdowns() {
+        const ets = await apiCall('GET', '/api/employment-types').catch(() => []);
+        const arr = Array.isArray(ets) ? ets : (ets.data || ets.items || []);
+        const sel = document.getElementById('ra-emptype');
+        arr.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id || e._id;
+            opt.textContent = e.name || e.employment_type || '';
+            sel.appendChild(opt);
+        });
+    }
+
+    function clearEmployee() {
+        document.getElementById('ra-emp-id').value = '';
+        document.getElementById('ra-emp-search').value = '';
+        document.getElementById('emp-selected').textContent = '';
+        document.getElementById('emp-suggestions').classList.add('hidden');
+        document.getElementById('pending-section').classList.add('hidden');
+    }
+
+    function searchEmployee() {
+        clearTimeout(empSearchTimer);
+        const q = document.getElementById('ra-emp-search').value;
+        const empTypeId = document.getElementById('ra-emptype').value;
+        if (q.length < 2) { document.getElementById('emp-suggestions').classList.add('hidden'); return; }
+        empSearchTimer = setTimeout(async () => {
+            let url = `/api/employees/search?q=${encodeURIComponent(q)}`;
+            if (empTypeId) url += `&empTypeId=${empTypeId}`;
+            const res = await apiCall('GET', url).catch(() => []);
+            const data = Array.isArray(res) ? res : (res.data || res.items || []);
+            const box = document.getElementById('emp-suggestions');
+            box.innerHTML = '';
+            data.forEach(e => {
+                const div = document.createElement('div');
+                div.className = 'px-3 py-2 text-sm cursor-pointer hover:bg-gray-100';
+                const cpf = e.cpfNo || e.cpf_no || e.emp_code || 'No CPF';
+                div.textContent = `${e.name} (${cpf})`;
+                div.onclick = () => {
+                    document.getElementById('ra-emp-id').value = e.id || e._id;
+                    document.getElementById('ra-emp-search').value = e.name;
+                    document.getElementById('emp-selected').textContent = `Selected: ${e.name}`;
+                    box.classList.add('hidden');
+                };
+                box.appendChild(div);
+            });
+            if (data.length) box.classList.remove('hidden'); else box.classList.add('hidden');
+        }, 300);
+    }
+
+    async function loadPending() {
+        const empId = document.getElementById('ra-emp-id').value;
+        if (!empId) { showAlert('error', 'Select employment type and employee'); return; }
+        try {
+            const res = await apiCall('GET', `/api/issue-assets/pending?employeeId=${empId}`);
+            pendingItems = Array.isArray(res) ? res : (res.data || res.items || []);
+            const tbody = document.getElementById('pending-tbody');
+            if (pendingItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-gray-400">No pending assets found.</td></tr>';
+                document.getElementById('pending-section').classList.remove('hidden');
+                return;
+            }
+            tbody.innerHTML = pendingItems.map((a, i) => {
+                const typeName = a.assetType?.name || a.assetTypeName || a.asset_type_name || '';
+                const serial = a.serialNo || a.serial_no || '';
+                const issuedOn = a.issuedOn || a.issued_on || a.createdAt || '';
+                return `<tr class="border-b border-gray-50">
+                    <td class="py-2 px-2"><input type="checkbox" class="return-cb" data-idx="${i}" /></td>
+                    <td class="py-2 px-2 font-medium">${typeName}</td>
+                    <td class="py-2 px-2">${serial}</td>
+                    <td class="py-2 px-2 text-gray-500 text-xs">${fmtDate(issuedOn)}</td>
+                    <td class="py-2 px-2"><input type="text" class="border border-gray-300 rounded px-2 py-1 text-xs w-32" placeholder="Remarks" id="rem-${i}" /></td>
+                </tr>`;
+            }).join('');
+            document.getElementById('pending-section').classList.remove('hidden');
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    function toggleAll(cb) { document.querySelectorAll('.return-cb').forEach(c => c.checked = cb.checked); }
+
+    async function returnAssets() {
+        const empId = document.getElementById('ra-emp-id').value;
+        const selected = Array.from(document.querySelectorAll('.return-cb:checked')).map(cb => {
+            const i = parseInt(cb.dataset.idx);
+            return pendingItems[i].assetId || pendingItems[i].asset_id || pendingItems[i].id || pendingItems[i]._id;
+        });
+        if (selected.length === 0) { showAlert('error', 'Select at least one asset to return'); return; }
+        const remarks = Array.from(document.querySelectorAll('.return-cb:checked')).map(cb => {
+            const i = parseInt(cb.dataset.idx);
+            return document.getElementById(`rem-${i}`)?.value || null;
+        });
+        try {
+            await apiCall('POST', '/api/return-assets', {
+                employeeId: empId,
+                assetIds: selected,
+                remarks: remarks[0] || null
+            });
+            showAlert('success', 'Assets returned successfully');
+            setTimeout(() => location.href = '/Asset/ReturnAssetList', 800);
+        } catch (e) { showAlert('error', e.message); }
+    }
+
+    loadDropdowns();
+</script>
+}
