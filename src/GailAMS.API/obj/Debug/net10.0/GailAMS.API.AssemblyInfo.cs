@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GailAMS.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9afee599fb2d5015cae6b6db9abcb9d16ca2b123")]
 [assembly: System.Reflection.AssemblyProductAttribute("GailAMS.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GailAMS.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

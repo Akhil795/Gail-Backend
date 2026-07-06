@@ -71,3 +71,4 @@
 /home/shivank15012001/gail/src/GailAMS.API/obj/Debug/net10.0/GailAMS.API.pdb
 /home/shivank15012001/gail/src/GailAMS.API/obj/Debug/net10.0/GailAMS.API.genruntimeconfig.cache
 /home/shivank15012001/gail/src/GailAMS.API/obj/Debug/net10.0/ref/GailAMS.API.dll
+/home/shivank15012001/gail/src/GailAMS.API/obj/Debug/net10.0/GailAMS.API.sourcelink.json
